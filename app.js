@@ -1,0 +1,67 @@
+(() => {
+  const cfg = window.BB_CONFIG || {};
+  const ready = cfg.SUPABASE_URL?.startsWith('https://') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+  const grid = document.querySelector('#service-grid');
+  const serviceSelect = document.querySelector('#service');
+  const providerSelect = document.querySelector('#provider');
+  const dateInput = document.querySelector('#date');
+  const timeSelect = document.querySelector('#time');
+  const form = document.querySelector('#booking-form');
+  const message = document.querySelector('#form-message');
+  let db, services = [], busy = [];
+  const today = new Date();
+  dateInput.min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const say = (txt, kind='') => { message.textContent = txt; message.className = `message ${kind}`; };
+  const mins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+  const fmt = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+  function renderServices(filter='all') {
+    const shown = services.filter(s => filter==='all' || s.category===filter);
+    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${s.provider_name==='Germán'?'Germán':'Adriana'}</span></div></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
+  }
+  function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  async function load() {
+    if (!ready || !window.supabase) { grid.innerHTML='<p class="muted">El catálogo está listo. Para activar las reservaciones, primero conecta tu proyecto gratuito de Supabase siguiendo el archivo LEEME.</p>'; say('Falta conectar la base de datos. Sigue los pasos de LEEME.txt para activar las citas.','error'); form.querySelector('button[type=submit]').disabled=true; return; }
+    db = window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+    const {data,error}=await db.from('services').select('id,name,description,price,duration_minutes,category,provider_id,providers(name)').eq('active',true).order('category').order('name');
+    if(error){grid.innerHTML='<p class="muted">No pudimos cargar los servicios. Revisa la configuración de Supabase.</p>';say('No se pudo conectar con la agenda. Revisa el archivo LEEME.','error');return;}
+    services=data.map(s=>({...s,provider_name:s.providers?.name||''}));
+    renderServices();
+    serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — $${s.price}</option>`).join('');
+    const providers=[...new Map(services.map(s=>[s.provider_id,{id:s.provider_id,name:s.provider_name}])).values()];
+    providerSelect.innerHTML='<option value="">Selecciona profesional</option>'+providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  }
+  document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderServices(b.dataset.filter);}));
+  async function loadTimes(){
+    timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Consultando horarios…</option>';
+    const sid=serviceSelect.value,pid=providerSelect.value,date=dateInput.value;
+    if(!sid||!pid||!date){timeSelect.innerHTML='<option value="">Elige servicio, profesional y fecha</option>';return;}
+    const chosen=services.find(s=>s.id===sid);if(!chosen||chosen.provider_id!==pid){timeSelect.innerHTML='<option value="">Ese servicio corresponde a otro profesional</option>';return;}
+    const {data,error}=await db.rpc('get_busy_slots',{p_provider_id:pid,p_date:date});
+    if(error){timeSelect.innerHTML='<option value="">No se pudo consultar</option>';say('No pudimos consultar los horarios. Intenta de nuevo.','error');return;}
+    busy=data||[];
+    const [y,m,d]=date.split('-').map(Number);const weekday=new Date(y,m-1,d).getDay();
+    if(weekday===0){timeSelect.innerHTML='<option value="">No abrimos los domingos</option>';return;}
+    const duration=Number(chosen.duration_minutes),options=[];
+    const now=new Date();const isToday=date===`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const currentMinute=now.getHours()*60+now.getMinutes();
+    for(let start=16*60;start+duration<=20*60;start+=30){if(isToday&&start<=currentMinute)continue;const end=start+duration;const conflict=busy.some(b=>start<mins(b.end_time.slice(0,5))&&end>mins(b.start_time.slice(0,5)));if(!conflict)options.push(fmt(start));}
+    timeSelect.innerHTML='<option value="">Selecciona horario</option>'+options.map(t=>`<option value="${t}">${t}</option>`).join('');
+    if(!options.length)timeSelect.innerHTML='<option value="">No hay horarios disponibles</option>';
+    timeSelect.disabled=!options.length;
+  }
+  [serviceSelect,providerSelect,dateInput].forEach(el=>el.addEventListener('change',loadTimes));
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(!db)return;
+    const service_id=serviceSelect.value,provider_id=providerSelect.value,date=dateInput.value,start_time=timeSelect.value;
+    const customer_name=document.querySelector('#customer-name').value.trim();
+    const phone=document.querySelector('#phone').value.trim();
+    const notes=document.querySelector('#notes').value.trim();
+    if(!service_id||!provider_id||!date||!start_time||!customer_name||!phone){say('Completa todos los campos obligatorios.','error');return;}
+    const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Enviando solicitud…';
+    const {data,error}=await db.rpc('request_appointment',{p_service_id:service_id,p_provider_id:provider_id,p_date:date,p_start_time:start_time,p_customer_name:customer_name,p_phone:phone,p_notes:notes||null});
+    btn.disabled=false;btn.innerHTML='Enviar solicitud <span>→</span>';
+    if(error){say(error.message.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.','error');await loadTimes();return;}
+    say('¡Solicitud enviada! Tu cita todavía no está confirmada. Te contactaremos por WhatsApp para confirmarla.','success');
+    form.reset();timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
+  });
+  load();
+})();

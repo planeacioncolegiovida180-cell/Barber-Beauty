@@ -1,0 +1,49 @@
+BARBER & BEAUTY — PAQUETE ADAPTADO A TU PROYECTO SUPABASE
+
+Este paquete fue adaptado a la base de datos que ya configuraste en Supabase.
+
+IMPORTANTE: NO ejecutes schema.sql. Ese archivo era para proyectos nuevos y no corresponde a las tablas que ya creaste. En su lugar, ejecuta migracion_para_tu_proyecto.sql.
+
+PASO 1. ADAPTAR SUPABASE
+1. Entra a https://supabase.com/dashboard y abre tu proyecto Barber-Beauty.
+2. Abre SQL Editor > New query.
+3. Abre migracion_para_tu_proyecto.sql, copia todo el contenido y pégalo en la consulta nueva.
+4. Presiona Run. Debe terminar con Success.
+5. Esta migración conserva tus tablas actuales, adapta el catálogo y crea la tabla de citas que usa la página.
+
+PASO 2. CREAR USUARIO ADMINISTRADOR
+1. En Supabase abre Authentication > Users.
+2. Presiona Add user / Create new user.
+3. Crea el correo y una contraseña para el equipo.
+4. Desactiva el registro público de usuarios (Authentication > Settings > User Signups, el nombre puede variar).
+5. Guarda la contraseña de forma privada. No la compartas con clientes.
+
+PASO 3. SUBIR LA PÁGINA
+El archivo config.js ya está preparado con el API URL y la publishable key que compartiste.
+1. Crea un repositorio en https://github.com/ llamado barber-beauty.
+2. Descomprime este ZIP y sube los archivos que están dentro de la carpeta (no la carpeta contenedora).
+3. Incluye config.js. Nunca subas una clave secret o service_role.
+4. En GitHub abre Settings > Pages.
+5. En Build and deployment selecciona Deploy from a branch; elige main y / (root), y guarda.
+6. GitHub mostrará una dirección gratuita terminada en github.io. La página pública estará en esa dirección; el panel privado estará en /admin.html.
+
+PASO 4. PROBAR
+1. Abre la página pública y comprueba que aparecen los servicios.
+2. Envía una cita de prueba con tus propios datos.
+3. Abre /admin.html e inicia sesión con el usuario creado en Supabase.
+4. Confirma o cancela la cita de prueba desde el panel.
+
+CÓMO FUNCIONA
+- Horario: lunes a sábado, 4:00 p. m. a 8:00 p. m.; domingo cerrado.
+- Germán y Adriana tienen agendas separadas.
+- Las solicitudes quedan pendientes y ocupan el horario mientras las revisan.
+- No se cobra anticipo. La cita queda confirmada cuando ustedes la aprueban y contactan al cliente.
+- Los mensajes de WhatsApp se envían manualmente; todavía no hay automatización.
+
+ANTES DE PUBLICAR
+- Revisa precios y duraciones.
+- El paquete corte + barba está calculado en 90 minutos.
+- No incluimos decoración de uñas porque falta definir si el precio es por uña, diseño o set.
+
+COSTOS
+La página puede publicarse con GitHub Pages y Supabase Free. Los planes gratuitos tienen límites y sus condiciones pueden cambiar. No necesitas comprar dominio para probarlo.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717"><title>Barber & Beauty | Reservaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand-logo" href="#inicio" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty — Barber y Nails"></a><a class="top-link" href="#reservar">Reservar cita</a></header>
+<main>
+  <section class="hero" id="inicio"><div class="hero-copy"><p class="eyebrow">TU ESTILO, TU MOMENTO</p><h1>Un espacio para<br><em>sentirte bien.</em></h1><p class="hero-text">Cuidado personal con atención cercana, buenos detalles y tiempo dedicado a ti.</p><a class="button button-light" href="#servicios">Explorar servicios <span>↘</span></a></div><div class="hero-art"><img class="hero-logo" src="assets/barber-beauty-logo.png" alt="Logotipo oficial de Barber & Beauty"></div></section>
+  <section class="section" id="servicios"><div class="section-heading"><div><p class="eyebrow">NUESTRO MENÚ</p><h2>Servicios y precios</h2></div><p class="muted">Elige lo que necesitas y encuentra un horario disponible.</p></div>
+    <div class="filters"><button class="filter active" data-filter="all">Todos</button><button class="filter" data-filter="barber">Barbería</button><button class="filter" data-filter="nails">Uñas</button></div>
+    <div id="service-grid" class="service-grid"><p class="muted">Cargando servicios…</p></div>
+  </section>
+  <section class="booking-section" id="reservar"><div class="booking-intro"><p class="eyebrow">AGENDA TU VISITA</p><h2>Tu próxima cita<br><em>comienza aquí.</em></h2><p>Selecciona un servicio, revisa los horarios disponibles y envía tu solicitud. No necesitas pagar por adelantado.</p><div class="hours"><strong>HORARIO DE ATENCIÓN</strong><span>Lunes a sábado · 4:00 p.m. – 8:00 p.m.</span><small>Una cita queda reservada cuando te confirmemos.</small></div></div>
+    <form id="booking-form" class="booking-form">
+      <div class="form-title"><span>01</span><div><h3>Solicita tu cita</h3><p>Completa tus datos para consultar horarios.</p></div></div>
+      <label>Servicio<select id="service" required><option value="">Selecciona un servicio</option></select></label>
+      <label>Profesional<select id="provider" required><option value="">Selecciona profesional</option></select></label>
+      <div class="form-row"><label>Fecha<input id="date" type="date" required></label><label>Horario<select id="time" required disabled><option value="">Primero elige servicio y fecha</option></select></label></div>
+      <label>Tu nombre<input id="customer-name" type="text" maxlength="90" placeholder="Nombre y apellido" required></label>
+      <label>WhatsApp<input id="phone" type="tel" maxlength="20" placeholder="10 dígitos" required></label>
+      <label>Nota (opcional)<textarea id="notes" rows="3" maxlength="400" placeholder="¿Hay algo que debamos saber? (opcional)"></textarea></label>
+      <button class="button button-dark submit" type="submit">Enviar solicitud <span>→</span></button>
+      <p class="form-note">No se realiza ningún cobro. Te contactaremos por WhatsApp para confirmar.</p><div id="form-message" class="message" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+<footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Atención con intención. Detalles que hacen la diferencia.</p><a href="admin.html">Acceso del equipo</a></footer>
+</body></html>
