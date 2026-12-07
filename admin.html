@@ -1,1 +1,78 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda del equipo | Barber & Beauty</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="admin.js"></script></head><body><header class="topbar"><a class="brand-logo" href="index.html" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"></a><a class="top-link" href="index.html">Ver catálogo</a></header><main class="section"><p class="eyebrow">GESTIÓN INTERNA</p><h2>Agenda de citas</h2><p class="muted">Ingresa con el correo y contraseña del equipo administrador.</p><form id="login" class="booking-form" style="max-width:520px;margin:30px 0"><label>Correo<input id="email" type="email" required></label><label>Contraseña<input id="password" type="password" required></label><button class="button button-dark" type="submit">Entrar</button><div id="status" class="message" role="status"></div></form><section id="panel" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap"><h3>Solicitudes y citas</h3><button id="logout" class="button button-dark">Cerrar sesión</button></div><div id="appointments" class="service-grid" style="margin-top:25px"></div></section></main><footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Agenda interna del equipo</p></footer></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agenda del equipo | Barber & Beauty</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
+  <style>
+    .admin-login{max-width:520px;margin:30px 0}
+    .agenda-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:24px 0}
+    .agenda-toolbar label{display:grid;gap:7px;font-size:.9rem;color:var(--text,#333)}
+    .agenda-toolbar input,.agenda-toolbar select{min-height:44px;padding:10px 12px;border:1px solid #c9c2b5;border-radius:8px;background:#fff;color:#222}
+    .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .agenda-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+    .agenda-stat{padding:16px;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.65)}
+    .agenda-stat span{display:block;font-size:.82rem;opacity:.75}
+    .agenda-stat strong{display:block;font-size:1.7rem;margin-top:5px}
+    .agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .appointment-card{padding:18px;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.72)}
+    .appointment-card h4{margin:8px 0}
+    .appointment-time{font-size:1.15rem;font-weight:700}
+    .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .appointment-actions button{cursor:pointer}
+    .status-pill{display:inline-block;padding:5px 9px;border-radius:30px;font-size:.75rem;font-weight:700;background:#eee}
+    .status-pending{background:#fff0c9;color:#75520a}
+    .status-confirmed{background:#dcefe2;color:#205b35}
+    .status-cancelled{background:#f6dddd;color:#8a2929}
+    .agenda-empty{padding:28px;text-align:center;border:1px dashed #b9ad98;border-radius:12px}
+    .agenda-note{font-size:.9rem;opacity:.8}
+    @media(max-width:640px){.agenda-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-toolbar>*{width:100%}.agenda-actions button{flex:1}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-logo" href="index.html" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"></a>
+    <a class="top-link" href="index.html">Ver catálogo</a>
+  </header>
+  <main class="section">
+    <p class="eyebrow">GESTIÓN INTERNA</p>
+    <h2>Agenda de citas</h2>
+    <p class="muted">Ingresa con el correo y contraseña del equipo administrador.</p>
+    <form id="login" class="booking-form admin-login">
+      <label>Correo<input id="email" type="email" required autocomplete="username"></label>
+      <label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label>
+      <button class="button button-dark" type="submit">Entrar</button>
+      <div id="status" class="message" role="status"></div>
+    </form>
+    <section id="panel" hidden>
+      <div class="agenda-heading">
+        <div><h3>Agenda diaria</h3><p class="muted" id="agenda-label"></p></div>
+        <button id="logout" class="button button-dark" type="button">Cerrar sesión</button>
+      </div>
+      <div class="agenda-toolbar">
+        <label>Fecha<input id="agenda-date" type="date"></label>
+        <label>Profesional<select id="provider-filter"><option value="all">Todos</option></select></label>
+        <div class="agenda-actions">
+          <button id="previous-day" class="filter" type="button">← Día anterior</button>
+          <button id="today" class="filter" type="button">Hoy</button>
+          <button id="next-day" class="filter" type="button">Día siguiente →</button>
+          <button id="refresh" class="filter" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div class="agenda-stats" aria-live="polite">
+        <div class="agenda-stat"><span>Total de citas</span><strong id="count-total">0</strong></div>
+        <div class="agenda-stat"><span>Pendientes</span><strong id="count-pending">0</strong></div>
+        <div class="agenda-stat"><span>Confirmadas</span><strong id="count-confirmed">0</strong></div>
+        <div class="agenda-stat"><span>Canceladas</span><strong id="count-cancelled">0</strong></div>
+      </div>
+      <div id="panel-status" class="message" role="status"></div>
+      <div id="appointments" class="service-grid" style="margin-top:18px"></div>
+    </section>
+  </main>
+  <footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Agenda interna del equipo</p></footer>
+</body>
+</html>
