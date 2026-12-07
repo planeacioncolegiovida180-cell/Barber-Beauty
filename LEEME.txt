@@ -35,7 +35,8 @@ PASO 4. PROBAR
 
 CÓMO FUNCIONA
 - Horario: lunes a sábado, 4:00 p. m. a 8:00 p. m.; domingo cerrado.
-- Germán y Adriana tienen agendas separadas.
+- Germán y Adriana comparten una sola agenda: una cita de cualquiera de los dos bloquea ese horario para ambos.
+- Para activar esta regla en una instalación que ya estaba funcionando, ejecuta una sola vez el archivo agenda_compartida.sql desde Supabase > SQL Editor.
 - Las solicitudes quedan pendientes y ocupan el horario mientras las revisan.
 - No se cobra anticipo. La cita queda confirmada cuando ustedes la aprueban y contactan al cliente.
 - Los mensajes de WhatsApp se envían manualmente; todavía no hay automatización.
