@@ -1,10 +1,197 @@
 (() => {
- const cfg=window.BB_CONFIG||{},ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes('PEGA_AQUI');
- const status=document.querySelector('#status'),login=document.querySelector('#login'),panel=document.querySelector('#panel'),cards=document.querySelector('#appointments');let db;
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const say=(t,k='')=>{status.textContent=t;status.className='message '+k;};
- async function refresh(){const {data,error}=await db.from('appointments').select('id,customer_name,phone,appointment_date,start_time,end_time,status,notes,services(name,price),providers(name)').order('appointment_date').order('start_time');if(error){say('No se pudo cargar la agenda.','error');return;}cards.innerHTML=(data||[]).map(a=>`<article class="service-card"><div class="service-top"><span class="service-category">${esc(a.status.toUpperCase())}</span><span class="service-price">$${a.services?.price??''}</span></div><h3>${esc(a.customer_name)}</h3><p>${esc(a.services?.name||'Servicio')} · ${esc(a.providers?.name||'')}<br>${esc(a.appointment_date)} · ${esc(a.start_time.slice(0,5))}–${esc(a.end_time.slice(0,5))}<br>WhatsApp: ${esc(a.phone)}${a.notes?'<br>Nota: '+esc(a.notes):''}</p><div class="service-meta"><button class="filter" data-id="${a.id}" data-status="confirmed">Confirmar</button><button class="filter" data-id="${a.id}" data-status="cancelled">Cancelar</button></div></article>`).join('')||'<p class="muted">Todavía no hay citas.</p>';cards.querySelectorAll('button[data-id]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await db.from('appointments').update({status:b.dataset.status}).eq('id',b.dataset.id);if(error)say('No se pudo actualizar la cita.','error');else{say('Agenda actualizada.','success');refresh();}}));}
- async function session(){const {data:{session}}=await db.auth.getSession();login.hidden=!!session;panel.hidden=!session;if(session)refresh();}
- if(!ready||!window.supabase){say('Primero configura config.js y Supabase siguiendo LEEME.txt.','error');login.querySelector('button').disabled=true;return;}
- db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);login.addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:document.querySelector('#email').value,password:document.querySelector('#password').value});if(error)say('No pudimos iniciar sesión. Revisa correo y contraseña.','error');else{say('Sesión iniciada.','success');session();}});document.querySelector('#logout').addEventListener('click',async()=>{await db.auth.signOut();session();});db.auth.onAuthStateChange(()=>session());session();
+  const cfg = window.BB_CONFIG || {};
+  const ready = cfg.SUPABASE_URL?.startsWith('https://') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+  const $ = (selector) => document.querySelector(selector);
+  const login = $('#login'), panel = $('#panel'), cards = $('#appointments');
+  const status = $('#status'), panelStatus = $('#panel-status');
+  const dateInput = $('#agenda-date'), providerFilter = $('#provider-filter');
+  let db, providersLoaded = false, loading = false;
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+  const localDate = (date = new Date()) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  };
+  const showMessage = (element, message, type = '') => {
+    element.textContent = message;
+    element.className = 'message ' + type;
+  };
+  const relation = (value) => Array.isArray(value) ? value[0] : value;
+  const prettyDate = (value) => new Date(value + 'T12:00:00').toLocaleDateString('es-MX', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+  const timeText = (value) => String(value || '').slice(0, 5);
+  const statusLabel = (value) => ({
+    pending:'Pendiente', confirmed:'Confirmada', cancelled:'Cancelada'
+  }[value] || value || 'Sin estado');
+
+  async function loadProviders() {
+    if (providersLoaded) return;
+    const { data, error } = await db.from('providers').select('id,name').order('name');
+    if (error) {
+      showMessage(panelStatus, 'No se pudo cargar la lista de profesionales: ' + error.message, 'error');
+      return;
+    }
+    (data || []).forEach(provider => {
+      const option = document.createElement('option');
+      option.value = provider.id;
+      option.textContent = provider.name;
+      providerFilter.appendChild(option);
+    });
+    providersLoaded = true;
+  }
+
+  function renderAppointments(data) {
+    const counts = { total:data.length, pending:0, confirmed:0, cancelled:0 };
+    data.forEach(item => {
+      if (Object.prototype.hasOwnProperty.call(counts, item.status)) counts[item.status]++;
+    });
+    $('#count-total').textContent = counts.total;
+    $('#count-pending').textContent = counts.pending;
+    $('#count-confirmed').textContent = counts.confirmed;
+    $('#count-cancelled').textContent = counts.cancelled;
+
+    if (!data.length) {
+      cards.innerHTML = '<div class="agenda-empty"><h3>No hay citas para este día</h3><p class="muted">Cuando un cliente reserve, aparecerá aquí.</p></div>';
+      return;
+    }
+
+    cards.innerHTML = data.map(appointment => {
+      const service = relation(appointment.services);
+      const provider = relation(appointment.providers);
+      const phone = String(appointment.phone || '').replace(/\D/g, '');
+      const whatsapp = phone ? 'https://wa.me/52' + phone : '';
+      const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
+      const actions = [];
+      if (appointment.status === 'pending') {
+        actions.push('<button class="filter" type="button" data-id="' + esc(appointment.id) + '" data-status="confirmed">Confirmar cita</button>');
+      }
+      if (appointment.status !== 'cancelled') {
+        actions.push('<button class="filter" type="button" data-id="' + esc(appointment.id) + '" data-status="cancelled">Cancelar cita</button>');
+      }
+      return '<article class="appointment-card">' +
+        '<div class="service-top"><span class="status-pill ' + statusClass + '">' + esc(statusLabel(appointment.status)) + '</span>' +
+        '<span class="service-price">' + (service?.price != null ? '$' + esc(service.price) : '') + '</span></div>' +
+        '<div class="appointment-time">' + esc(timeText(appointment.start_time)) + ' – ' + esc(timeText(appointment.end_time)) + '</div>' +
+        '<h4>' + esc(appointment.customer_name) + '</h4>' +
+        '<p>' + esc(service?.name || 'Servicio') + ' · ' + esc(provider?.name || 'Profesional') + '<br>' +
+        'Teléfono: ' + esc(appointment.phone) +
+        (appointment.notes ? '<br>Notas: ' + esc(appointment.notes) : '') + '</p>' +
+        '<div class="appointment-actions">' +
+        (whatsapp ? '<a class="filter" href="' + esc(whatsapp) + '" target="_blank" rel="noopener">Abrir WhatsApp</a>' : '') +
+        actions.join('') + '</div></article>';
+    }).join('');
+
+    cards.querySelectorAll('button[data-id]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.status === 'confirmed' ? 'confirmar' : 'cancelar';
+        if (!window.confirm('¿Deseas ' + action + ' esta cita?')) return;
+        button.disabled = true;
+        const { error } = await db.from('appointments')
+          .update({ status: button.dataset.status }).eq('id', button.dataset.id);
+        if (error) {
+          showMessage(panelStatus, 'No se pudo actualizar la cita: ' + error.message, 'error');
+          button.disabled = false;
+        } else {
+          showMessage(panelStatus, 'Cita actualizada correctamente.', 'success');
+          await refresh();
+        }
+      });
+    });
+  }
+
+  async function refresh() {
+    if (loading || !db || !dateInput.value) return;
+    loading = true;
+    showMessage(panelStatus, 'Cargando agenda…');
+    $('#agenda-label').textContent = prettyDate(dateInput.value);
+    let query = db.from('appointments')
+      .select('id,service_id,provider_id,customer_name,phone,appointment_date,start_time,end_time,status,notes,created_at,services(name,price),providers(name)')
+      .eq('appointment_date', dateInput.value)
+      .order('start_time', { ascending:true });
+    if (providerFilter.value !== 'all') query = query.eq('provider_id', providerFilter.value);
+    const { data, error } = await query;
+    loading = false;
+    if (error) {
+      showMessage(panelStatus, 'No se pudo cargar la agenda: ' + error.message, 'error');
+      cards.innerHTML = '';
+      return;
+    }
+    showMessage(panelStatus, '');
+    renderAppointments(data || []);
+  }
+
+  async function openSession() {
+    const { data, error } = await db.auth.getSession();
+    if (error) showMessage(status, 'No se pudo verificar la sesión: ' + error.message, 'error');
+    const active = !!data?.session;
+    login.hidden = active;
+    panel.hidden = !active;
+    if (active) {
+      if (!dateInput.value) dateInput.value = localDate();
+      await loadProviders();
+      await refresh();
+    }
+  }
+
+  if (!ready || !window.supabase) {
+    showMessage(status, 'Primero configura config.js y Supabase siguiendo LEEME.txt.', 'error');
+    login.querySelector('button').disabled = true;
+    return;
+  }
+
+  db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  login.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = login.querySelector('button[type="submit"]');
+    button.disabled = true;
+    showMessage(status, 'Iniciando sesión…');
+    const { error } = await db.auth.signInWithPassword({
+      email: $('#email').value,
+      password: $('#password').value
+    });
+    button.disabled = false;
+    if (error) showMessage(status, 'No pudimos iniciar sesión. Revisa tus datos.', 'error');
+    else {
+      showMessage(status, 'Sesión iniciada.', 'success');
+      await openSession();
+    }
+  });
+
+  $('#logout').addEventListener('click', async () => {
+    await db.auth.signOut();
+    login.hidden = false;
+    panel.hidden = true;
+    showMessage(status, 'Sesión cerrada.');
+  });
+  $('#previous-day').addEventListener('click', () => {
+    const date = new Date(dateInput.value + 'T12:00:00');
+    date.setDate(date.getDate() - 1);
+    dateInput.value = localDate(date);
+    refresh();
+  });
+  $('#next-day').addEventListener('click', () => {
+    const date = new Date(dateInput.value + 'T12:00:00');
+    date.setDate(date.getDate() + 1);
+    dateInput.value = localDate(date);
+    refresh();
+  });
+  $('#today').addEventListener('click', () => { dateInput.value = localDate(); refresh(); });
+  $('#refresh').addEventListener('click', refresh);
+  dateInput.addEventListener('change', refresh);
+  providerFilter.addEventListener('change', refresh);
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      login.hidden = false;
+      panel.hidden = true;
+    } else if (session && panel.hidden) {
+      openSession();
+    }
+  });
+  openSession();
 })();
