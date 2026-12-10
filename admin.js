@@ -67,12 +67,12 @@
       const whatsappMessage = [
         '¡Hola, ' + (appointment.customer_name || '').trim() + '! 👋',
         '',
-        '¡Tu cita en Barber & Beauty está confirmada!',
+        appointment.status === 'confirmed' ? '¡Tu cita en Barber & Beauty está confirmada!' : appointment.status === 'cancelled' ? 'Queremos informarte sobre el estado de tu cita en Barber & Beauty.' : 'Recibimos tu solicitud de cita en Barber & Beauty.',
         '',
         '📅 Fecha: ' + prettyDate(appointment.appointment_date),
         '🕒 Hora: ' + new Date('2000-01-01T' + timeText(appointment.start_time) + ':00').toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }),
         '',
-        'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.',
+        appointment.status === 'confirmed' ? 'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.' : appointment.status === 'cancelled' ? 'Si deseas agendar una nueva visita, será un gusto ayudarte.' : 'En breve nos pondremos en contacto contigo para confirmar tu horario.',
         '',
         '¡Te esperamos! 💈✨'
       ].join('\n');
