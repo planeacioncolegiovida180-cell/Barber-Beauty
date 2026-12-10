@@ -142,7 +142,7 @@
     }
 
     try {
-      const { error: telegramError } = await db.functions.invoke('notify-telegram', {
+      const { error: telegramError } = await db.functions.invoke('super-endpoint', {
         body: {
           customer_name,
           appointment_date: date,
