@@ -65,16 +65,16 @@
       const provider = relation(appointment.providers);
       const phone = String(appointment.phone || '').replace(/\\D/g, '');
       const whatsappMessage = [
-        '¡Hola, ' + (appointment.customer_name || '').trim() + '! 👋',
+        '¡Hola, ' + (appointment.customer_name || '').trim() + '! \uD83D\uDC4B',
         '',
         appointment.status === 'confirmed' ? '¡Tu cita en Barber & Beauty está confirmada!' : appointment.status === 'cancelled' ? 'Queremos informarte sobre el estado de tu cita en Barber & Beauty.' : 'Recibimos tu solicitud de cita en Barber & Beauty.',
         '',
-        '📅 Fecha: ' + prettyDate(appointment.appointment_date),
-        '🕒 Hora: ' + new Date('2000-01-01T' + timeText(appointment.start_time) + ':00').toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }),
+        '\uD83D\uDCC5 Fecha: ' + prettyDate(appointment.appointment_date),
+        '\uD83D\uDD52 Hora: ' + new Date('2000-01-01T' + timeText(appointment.start_time) + ':00').toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }),
         '',
         appointment.status === 'confirmed' ? 'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.' : appointment.status === 'cancelled' ? 'Si deseas agendar una nueva visita, será un gusto ayudarte.' : 'En breve nos pondremos en contacto contigo para confirmar tu horario.',
         '',
-        '¡Te esperamos! 💈✨'
+        '¡Te esperamos! \uD83D\uDC88\u2728'
       ].join('\n');
       const whatsapp = phone ? 'https://wa.me/52' + phone + '?text=' + encodeURIComponent(whatsappMessage) : '';
       const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
