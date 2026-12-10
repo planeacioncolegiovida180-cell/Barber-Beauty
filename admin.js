@@ -63,8 +63,20 @@
     cards.innerHTML = data.map(appointment => {
       const service = relation(appointment.services);
       const provider = relation(appointment.providers);
-      const phone = String(appointment.phone || '').replace(/\D/g, '');
-      const whatsapp = phone ? 'https://wa.me/52' + phone : '';
+      const phone = String(appointment.phone || '').replace(/\\D/g, '');
+      const whatsappMessage = [
+        '¡Hola, ' + (appointment.customer_name || '').trim() + '! 👋',
+        '',
+        '¡Tu cita en Barber & Beauty está confirmada!',
+        '',
+        '📅 Fecha: ' + prettyDate(appointment.appointment_date),
+        '🕒 Hora: ' + new Date('2000-01-01T' + timeText(appointment.start_time) + ':00').toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }),
+        '',
+        'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.',
+        '',
+        '¡Te esperamos! 💈✨'
+      ].join('\\n');
+      const whatsapp = phone ? 'https://wa.me/52' + phone + '?text=' + encodeURIComponent(whatsappMessage) : '';
       const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
       const actions = [];
       if (appointment.status === 'pending') {
