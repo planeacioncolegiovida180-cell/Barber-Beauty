@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
 
     await telegram("sendMessage", {
       chat_id: chatId,
-      text: `📅 Nueva solicitud de cita\n\nCliente: ${customerName}\nFecha: ${appointmentDate}\nHora: ${startTime}\n\nEstado: PENDIENTE`,
+      text: `📅 Nueva solicitud de cita\n\n👤 Cliente: ${customerName}\n🗓️ Fecha: ${appointmentDate}\n🕒 Hora: ${startTime}\n\nEstado: PENDIENTE`,
       reply_markup: {
         inline_keyboard: [[
           { text: "✅ Confirmar cita", callback_data: `confirm:${appointmentId}` },
