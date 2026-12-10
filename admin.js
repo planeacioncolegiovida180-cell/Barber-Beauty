@@ -73,7 +73,7 @@
         '\uD83D\uDD52 Hora: ' + new Date('2000-01-01T' + timeText(appointment.start_time) + ':00').toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }),
         '',
         appointment.status === 'confirmed' ? 'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.' : appointment.status === 'cancelled' ? 'Si deseas agendar una nueva visita, será un gusto ayudarte.' : 'En breve nos pondremos en contacto contigo para confirmar tu horario.',
-        ''
+        appointment.status === 'confirmed' ? '¡Te esperamos! \\uD83D\\uDC88\\u2728' : ''
       ].join('\n');
       const whatsapp = phone ? 'https://api.whatsapp.com/send?' + new URLSearchParams({ phone: '52' + phone, text: whatsappMessage }).toString() : '';
       const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
