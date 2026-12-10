@@ -60,6 +60,21 @@
     const {data,error}=await db.rpc('request_appointment',{p_service_id:service_id,p_provider_id:provider_id,p_date:date,p_start_time:start_time,p_customer_name:customer_name,p_phone:phone,p_notes:notes||null});
     btn.disabled=false;btn.innerHTML='Enviar solicitud <span>→</span>';
     if(error){say(error.message.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.','error');await loadTimes();return;}
+    try {
+  const { error: telegramError } = await db.functions.invoke('notify-telegram', {
+    body: {
+      customer_name,
+      appointment_date: date,
+      start_time
+    }
+  });
+
+  if (telegramError) {
+    console.error('No se pudo enviar la notificación:', telegramError);
+  }
+} catch (err) {
+  console.error('Error al notificar por Telegram:', err);
+}
     say('¡Solicitud enviada! Tu cita todavía no está confirmada. Te contactaremos por WhatsApp para confirmarla.','success');
     form.reset();timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
   });
