@@ -144,6 +144,7 @@
     try {
       const { error: telegramError } = await db.functions.invoke('super-endpoint', {
         body: {
+          appointment_id: data,
           customer_name,
           appointment_date: date,
           start_time
