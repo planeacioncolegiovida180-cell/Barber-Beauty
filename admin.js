@@ -76,7 +76,7 @@
         '',
         '¡Te esperamos! \uD83D\uDC88\u2728'
       ].join('\n');
-      const whatsapp = phone ? 'https://wa.me/52' + phone + '?text=' + encodeURIComponent(whatsappMessage) : '';
+      const whatsapp = phone ? 'https://api.whatsapp.com/send?' + new URLSearchParams({ phone: '52' + phone, text: whatsappMessage }).toString() : '';
       const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
       const actions = [];
       if (appointment.status === 'pending') {
