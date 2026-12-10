@@ -164,7 +164,7 @@
       console.error('Error al notificar por Telegram:', err);
     }
 
-    say('¡Solicitud enviada! Tu cita todavía no está confirmada. Te contactaremos por WhatsApp para confirmarla.','success');
+    say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda este código para consultar su estado: ' + (data || 'No disponible') + '. Entra a barber-beauty.netlify.app/consulta.html y usa también el teléfono que registraste.','success');
     form.reset();
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
