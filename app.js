@@ -151,7 +151,14 @@
       });
 
       if (telegramError) {
-        console.error('No se pudo enviar la notificación:', telegramError);
+        let detail = telegramError.message || 'Error desconocido';
+        let status = '';
+        try {
+          status = telegramError.context?.status ? ` HTTP ${telegramError.context.status}` : '';
+          const body = await telegramError.context?.json();
+          if (body?.message || body?.error) detail = body.message || body.error;
+        } catch (_) {}
+        console.error('No se pudo enviar la notificación:', status, detail);
       }
     } catch (err) {
       console.error('Error al notificar por Telegram:', err);
