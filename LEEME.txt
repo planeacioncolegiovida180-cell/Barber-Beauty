@@ -48,3 +48,14 @@ ANTES DE PUBLICAR
 
 COSTOS
 La página puede publicarse con GitHub Pages y Supabase Free. Los planes gratuitos tienen límites y sus condiciones pueden cambiar. No necesitas comprar dominio para probarlo.
+
+CONSULTA DEL ESTADO DE UNA CITA (NUEVA FUNCIÓN)
+1. En Supabase abre SQL Editor > New query.
+2. En GitHub abre el archivo consulta_estado.sql y copia todo su contenido.
+3. Pégalo en la consulta nueva de Supabase y presiona Run.
+4. Cuando termine con Success, los clientes podrán abrir:
+   https://barber-beauty.netlify.app/consulta.html
+5. Después de reservar, la página les mostrará un código de cita. Para consultar el estado deberán escribir ese código y el mismo teléfono que registraron.
+6. Cuando el equipo cambie la cita a Confirmada o Cancelada desde el panel, el cliente verá el nuevo estado al volver a consultar.
+
+Esta consulta solo muestra una cita cuando coinciden el código único y el teléfono registrado.
