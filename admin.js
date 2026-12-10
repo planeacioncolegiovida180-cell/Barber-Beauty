@@ -75,7 +75,7 @@
         'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.',
         '',
         '¡Te esperamos! 💈✨'
-      ].join('\\n');
+      ].join('\n');
       const whatsapp = phone ? 'https://wa.me/52' + phone + '?text=' + encodeURIComponent(whatsappMessage) : '';
       const statusClass = 'status-' + (['pending','confirmed','cancelled'].includes(appointment.status) ? appointment.status : 'pending');
       const actions = [];
