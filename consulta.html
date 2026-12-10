@@ -10,7 +10,7 @@
   <script src="config.js"></script><script defer src="consulta.js"></script>
   <style>
     .lookup-wrap{max-width:650px;margin:0 auto}
-    .lookup-card{background:var(--cream);padding:clamp(24px,5vw,42px);margin-top:28px}
+    .lookup-card{background:var(--cream);padding:clamp(24px,5vw,42px);margin-top:28px}.lookup-card label{display:flex;flex-direction:column;gap:8px;margin:0 0 17px;font-size:11px;font-weight:600}.lookup-card input{width:100%;border:1px solid var(--line);background:white;padding:12px;color:var(--ink);font:12px DM Sans;min-height:42px}
     .lookup-result{margin-top:22px;padding:22px;background:white;border:1px solid var(--line)}
     .lookup-result h3{font:600 25px 'Playfair Display';margin:0 0 12px}
     .lookup-status{display:inline-block;padding:8px 12px;margin:8px 0 14px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
@@ -33,10 +33,10 @@
       <h2>Consulta tu cita</h2>
       <p class="muted">Escribe el código que recibiste al reservar y el mismo número de teléfono que registraste.</p>
       <form id="lookup-form" class="lookup-card">
-        <label class="booking-form label">Código de cita
+        <label>Código de cita
           <input id="appointment-code" type="text" placeholder="Pega aquí tu código" required autocomplete="off">
         </label>
-        <label class="booking-form label">Número de teléfono
+        <label>Número de teléfono
           <input id="lookup-phone" type="tel" maxlength="20" placeholder="El número que usaste al reservar" required>
         </label>
         <button class="button button-dark submit" type="submit">Consultar estado <span>→</span></button>
