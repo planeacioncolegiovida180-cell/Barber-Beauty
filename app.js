@@ -38,7 +38,7 @@
 
   function renderServices(filter='all') {
     const shown = services.filter(s => filter==='all' || s.category===filter);
-    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
+    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div><button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
   }
 
   function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -71,6 +71,19 @@
     b.classList.add('active');
     renderServices(b.dataset.filter);
   }));
+
+
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('[data-book-service]');
+    if (!button) return;
+    const selected = services.find(s => s.id === button.dataset.bookService);
+    if (!selected) return;
+    serviceSelect.value = selected.id;
+    updateProviders();
+    loadTimes();
+    document.querySelector('#reservar').scrollIntoView({behavior:'smooth',block:'start'});
+    say('Servicio seleccionado: ' + selected.name + '. Completa la fecha y el horario para continuar.');
+  });
 
   async function loadTimes(){
     timeSelect.disabled=true;
