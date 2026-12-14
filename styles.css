@@ -11,3 +11,9 @@
 
 /* BB05: explicación visible de la asignación de profesional */
 .field-help{display:block;margin-top:-10px;margin-bottom:15px;color:#625e56;font-size:11px;line-height:1.5;font-weight:400}
+
+/* BB06: acción directa desde cada tarjeta del catálogo */
+.service-book-button{margin-top:18px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:600 11px 'DM Sans';text-align:left;cursor:pointer}
+.service-book-button span{color:var(--gold);font-size:16px}
+.service-book-button:hover{color:#8a6d43}
+.service-book-button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
