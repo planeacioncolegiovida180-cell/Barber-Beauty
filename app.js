@@ -72,6 +72,43 @@
 
   function photoForService(service) {
     const name = String(service.name || '').toLocaleLowerCase('es-MX');
+
+    // Coincidencias específicas para que cada servicio muestre una imagen pertinente.
+    if (/mascarilla facial|mascarilla|facial/.test(name)) return {
+      src:'https://images.unsplash.com/photo-1782159981479-0fafb56d3cd6?auto=format&fit=crop&w=1000&q=82',
+      alt:'Profesional aplicando una mascarilla facial durante un tratamiento de belleza',
+      credit:'Ernesto Samaniego',
+      page:'https://unsplash.com/photos/beauty-professional-applies-a-soothing-facial-mask-NEHSvwdNPvQ'
+    };
+
+    if (/arreglo y perfilado de barba|arreglo.*barba/.test(name)) return {
+      src:'https://images.unsplash.com/photo-1743779035881-9205ef92f1ce?auto=format&fit=crop&w=1000&q=82',
+      alt:'Barbero arreglando la barba de un cliente con máquina',
+      credit:'Amanda Vick',
+      page:'https://unsplash.com/photos/someone-is-getting-their-beard-trimmed-with-clippers-rhjvSdEYlqg'
+    };
+
+    if (/perfilado de barba|perfilado.*barba|barba.*perfil/.test(name)) return {
+      src:'https://images.unsplash.com/photo-1599011176306-4a96f1516d4d?auto=format&fit=crop&w=1000&q=82',
+      alt:'Barbero perfilando cuidadosamente la barba de un cliente',
+      credit:'Mr Shave',
+      page:'https://unsplash.com/photos/barber-trimming-beard-in-salon-4k60yfGy7fU'
+    };
+
+    if (/retiro de material|retiro.*material|retirar.*material/.test(name)) return {
+      src:'https://images.unsplash.com/photo-1792679430758-effd7e1366ad?auto=format&fit=crop&w=1000&q=82',
+      alt:'Técnica de uñas retirando material con torno eléctrico',
+      credit:'Stefan Vibes',
+      page:'https://unsplash.com/photos/person-using-electric-nail-file-GQ1c6p35Rec'
+    };
+
+    if (/soft\s*gel|gel suave|extensi[oó]n.*gel/.test(name)) return {
+      src:'https://images.unsplash.com/photo-1792679430263-b6e4df8b8963?auto=format&fit=crop&w=1000&q=82',
+      alt:'Aplicación profesional de gel sobre una uña para un servicio de uñas',
+      credit:'Stefan Vibes',
+      page:'https://unsplash.com/photos/manicurist-applying-gel-to-fingernail-Fjde5o91dBA'
+    };
+
     if (service.category === 'nails') {
       return /gel|acrí|acril|aplic|manicur|esmalt|retiro|pedicur/.test(name)
         ? servicePhotos.manicure : servicePhotos.nails;
