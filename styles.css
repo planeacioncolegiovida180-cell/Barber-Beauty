@@ -17,3 +17,45 @@
 .service-book-button span{color:var(--gold);font-size:16px}
 .service-book-button:hover{color:#8a6d43}
 .service-book-button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+
+/* BB07: mejora de legibilidad, tamaño tipográfico y contraste */
+:root{--muted:#625e56}
+.brand{font-size:13px}
+.brand small{font-size:10px}
+.top-link{font-size:14px}
+.eyebrow{font-size:11px}
+.hero-text{font-size:15px}
+.button{font-size:13px}
+.muted{font-size:14px;color:#625e56}
+.filter{font-size:13px;color:#625e56}
+.service-category{font-size:11px;letter-spacing:1.4px}
+.service-card p{font-size:13px;color:#625e56}
+.service-meta{font-size:12px;color:#625e56}
+.booking-intro>p:not(.eyebrow),.location-copy>p:not(.eyebrow){font-size:14px;color:#625e56}
+.hours strong{font-size:11px}
+.hours span{font-size:14px}
+.hours small{font-size:12px;color:#625e56}
+.form-title p{font-size:12px;color:#625e56}
+.booking-form label{font-size:12px}
+.booking-form input,.booking-form select,.booking-form textarea{font-size:14px}
+.form-note{font-size:12px;color:#625e56}
+.message{font-size:13px}
+.field-help{font-size:12px;color:#625e56}
+.location-label{font-size:11px}
+.location-card p{font-size:14px;color:#625e56}
+footer p,footer>a{font-size:12px}
+.service-book-button{font-size:12px}
+.filter:focus-visible,.top-link:focus-visible,.hero-secondary-link:focus-visible,.booking-form input:focus-visible,.booking-form select:focus-visible,.booking-form textarea:focus-visible,.button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:760px){
+ .top-link{font-size:13px}
+ .hero-text{font-size:15px}
+ .service-card p{font-size:13px}
+ .booking-form{padding:27px 22px}
+ footer p,footer>a{font-size:12px}
+}
+@media(max-width:440px){
+ .filters{gap:18px}
+ .filter{font-size:13px}
+ .service-card{padding:20px}
+}
