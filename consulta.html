@@ -18,8 +18,14 @@
     .lookup-status.confirmed{background:#dcefe2;color:#205b35}
     .lookup-status.cancelled{background:#f6dddd;color:#8a2929}
     .lookup-details{font-size:13px;line-height:1.9;color:#555}
-    .lookup-help{font-size:11px;line-height:1.7;color:var(--muted)}
-    @media(max-width:600px){.lookup-wrap{padding:0}.section.lookup-section{padding:55px 7vw}}
+    .lookup-help{font-size:12px;line-height:1.7;color:#625e56}
+    .lookup-assistance{margin-top:28px;padding:24px;background:white;border:1px solid var(--line)}
+    .lookup-assistance h3{font:600 22px 'Playfair Display';margin:0 0 10px}
+    .lookup-assistance>p{font-size:13px;line-height:1.75;color:#625e56}
+    .lookup-assistance .button{margin:8px 0 12px}
+    .lookup-status-guide{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+    .lookup-status-guide p{font-size:12px;line-height:1.65;color:#4f4b44;margin:8px 0}
+    @media(max-width:600px){.lookup-wrap{padding:0}.section.lookup-section{padding:55px 7vw}.lookup-assistance{padding:21px 18px}}
   </style>
 </head>
 <body>
@@ -45,6 +51,17 @@
         <p class="lookup-help">Al consultar tu cita, tus datos se utilizan conforme a nuestro <a href="privacidad.html">aviso de privacidad</a>.</p>
       </form>
       <p class="lookup-help">Por privacidad, solo podrás consultar una cita si coinciden el código y el teléfono registrados al reservar.</p>
+      <section class="lookup-assistance" aria-labelledby="lookup-assistance-title">
+        <h3 id="lookup-assistance-title">¿Perdiste tu código o necesitas hacer un cambio?</h3>
+        <p>Si no encuentras tu código, deseas cambiar o cancelar tu cita, escríbenos por WhatsApp. Para ayudarte, comparte el nombre y el teléfono que registraste al reservar, además de la fecha aproximada de tu cita.</p>
+        <a class="button button-dark" href="https://wa.me/526251269646?text=Hola%2C%20necesito%20ayuda%20con%20mi%20cita%20de%20Barber%20%26%20Beauty." target="_blank" rel="noopener noreferrer">Solicitar ayuda por WhatsApp <span aria-hidden="true">↗</span></a>
+        <div class="lookup-status-guide">
+          <p><strong>Pendiente:</strong> recibimos tu solicitud, pero todavía no está confirmada.</p>
+          <p><strong>Confirmada:</strong> tu horario ya fue aprobado.</p>
+          <p><strong>Cancelada:</strong> la cita fue cancelada; puedes contactarnos para revisar otra fecha.</p>
+        </div>
+        <p class="lookup-help">Importante: enviar una solicitud no reserva el horario por sí solo. Tu cita queda confirmada cuando recibas la confirmación de Barber &amp; Beauty.</p>
+      </section>
     </div>
   </main>
   <footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Atención con intención. Detalles que hacen la diferencia.</p><a href="privacidad.html">Aviso de privacidad</a><a href="index.html">Volver al inicio</a></footer>
