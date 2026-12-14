@@ -94,3 +94,31 @@ footer p,footer>a{font-size:12px}
 .photo-credit:hover{text-decoration:underline}
 @media(max-width:440px){.service-photo-wrap{margin:-20px -20px 16px}}
 @media(prefers-reduced-motion:reduce){.service-photo{transition:none}.service-card:hover .service-photo{transform:none}}
+\n
+/* BB14: jerarquía visual y encabezado adaptable para consulta de citas */
+.lookup-topbar{min-height:96px;padding:10px clamp(20px,7vw,100px);gap:20px}
+.lookup-topbar .top-link{white-space:nowrap}
+.lookup-section{padding-top:64px;padding-bottom:76px}
+.lookup-intro{max-width:650px;margin:0 auto 24px}
+.lookup-intro .eyebrow{margin-bottom:12px}
+.lookup-intro h1{font:600 clamp(36px,5vw,52px)/1.08 'Playfair Display',serif;margin:0 0 12px;color:var(--ink)}
+.lookup-intro>p:last-child{font-size:15px;line-height:1.7;color:#625e56;margin:0;max-width:560px}
+.lookup-instructions{max-width:650px;margin:0 auto 22px;padding:17px 20px;background:#f4f0e8;border-left:3px solid #b99a68}
+.lookup-step{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#80643d}
+.lookup-instructions p{font-size:13px;line-height:1.7;color:#4f4b44;margin:7px 0 0}
+.lookup-card{margin-top:0!important}
+@media(max-width:760px){
+ .lookup-topbar{min-height:76px;padding:9px 6vw;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+ .lookup-topbar .brand-logo{align-self:center;min-width:0}
+ .lookup-topbar .brand-logo img{width:126px;max-height:66px}
+ .lookup-topbar .top-link{font-size:12px;padding:7px 0}
+ .lookup-section{padding:42px 7vw 58px}
+ .lookup-intro h1{font-size:clamp(34px,9vw,44px)}
+ .lookup-intro>p:last-child{font-size:14px}
+ .lookup-instructions{padding:15px 16px}
+}
+@media(max-width:360px){
+ .lookup-topbar{align-items:flex-start;flex-direction:column;gap:5px;padding-top:10px;padding-bottom:12px}
+ .lookup-topbar .brand-logo img{width:116px}
+ .lookup-topbar .top-link{align-self:flex-end}
+}
