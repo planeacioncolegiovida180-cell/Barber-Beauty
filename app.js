@@ -15,6 +15,8 @@
   const say = (txt, kind='') => { message.textContent = txt; message.className = `message ${kind}`; };
   const mins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
   const fmt = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+  const money = value => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(value));
+  const displayTime = value => new Date('2000-01-01T' + String(value).slice(0,5) + ':00').toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
 
 
   function updateProviders() {
@@ -127,7 +129,7 @@
           <img class="service-photo" src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
           <a class="photo-credit" href="${photo.page}" target="_blank" rel="noopener noreferrer">Foto: ${esc(photo.credit)} / Unsplash</a>
         </div>
-        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div>
+        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${money(s.price)} MXN</span></div>
         <h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p>
         <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div>
         <button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button>
@@ -166,7 +168,7 @@
 
     services=data.map(s=>({...s,provider_name:s.providers?.name||''}));
     renderServices();
-    serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — $${s.price}</option>`).join('');
+    serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${money(s.price)} MXN</option>`).join('');
     updateProviders();
   }
 
