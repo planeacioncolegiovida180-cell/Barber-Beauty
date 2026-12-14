@@ -129,7 +129,7 @@
           <img class="service-photo" src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
           <a class="photo-credit" href="${photo.page}" target="_blank" rel="noopener noreferrer">Foto: ${esc(photo.credit)} / Unsplash</a>
         </div>
-        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${money(s.price)} MXN</span></div>
+        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">${money(s.price)}</span></div>
         <h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p>
         <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div>
         <button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button>
