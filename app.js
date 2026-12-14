@@ -39,6 +39,16 @@
   function renderServices(filter='all') {
     const shown = services.filter(s => filter==='all' || s.category===filter);
     grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div><button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
+    document.querySelectorAll('.filter').forEach(button => {
+      const selected = button.dataset.filter === filter;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    const status = document.querySelector('#filter-status');
+    if (status) {
+      const categoryName = filter === 'all' ? 'Todos los servicios' : filter === 'barber' ? 'Barbería' : 'Uñas';
+      status.textContent = categoryName + ': ' + shown.length + (shown.length === 1 ? ' servicio disponible.' : ' servicios disponibles.');
+    }
   }
 
   function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -67,8 +77,6 @@
   }
 
   document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
     renderServices(b.dataset.filter);
   }));
 
