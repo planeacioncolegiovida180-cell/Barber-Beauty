@@ -25,6 +25,8 @@
     weekday:'long', year:'numeric', month:'long', day:'numeric'
   });
   const timeText = (value) => String(value || '').slice(0, 5);
+  const displayTime = (value) => new Date('2000-01-01T' + timeText(value) + ':00').toLocaleTimeString('es-MX', { hour:'numeric', minute:'2-digit' });
+  const money = (value) => new Intl.NumberFormat('es-MX', { style:'currency', currency:'MXN', maximumFractionDigits:0 }).format(Number(value));
   const statusLabel = (value) => ({
     pending:'Pendiente', confirmed:'Confirmada', cancelled:'Cancelada'
   }[value] || value || 'Sin estado');
@@ -86,8 +88,8 @@
       }
       return '<article class="appointment-card">' +
         '<div class="service-top"><span class="status-pill ' + statusClass + '">' + esc(statusLabel(appointment.status)) + '</span>' +
-        '<span class="service-price">' + (service?.price != null ? '$' + esc(service.price) : '') + '</span></div>' +
-        '<div class="appointment-time">' + esc(timeText(appointment.start_time)) + ' – ' + esc(timeText(appointment.end_time)) + '</div>' +
+        '<span class="service-price">' + (service?.price != null ? esc(money(service.price)) + ' MXN' : '') + '</span></div>' +
+        '<div class="appointment-time">' + esc(displayTime(appointment.start_time)) + ' – ' + esc(displayTime(appointment.end_time)) + '</div>' +
         '<h4>' + esc(appointment.customer_name) + '</h4>' +
         '<p>' + esc(service?.name || 'Servicio') + ' · ' + esc(provider?.name || 'Profesional') + '<br>' +
         'Teléfono: ' + esc(appointment.phone) +
