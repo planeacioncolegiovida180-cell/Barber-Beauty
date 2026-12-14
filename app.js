@@ -18,7 +18,7 @@
 
   function renderServices(filter='all') {
     const shown = services.filter(s => filter==='all' || s.category===filter);
-    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${s.provider_name==='Germán'?'Germán':'Adriana'}</span></div></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
+    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
   }
 
   function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -165,7 +165,7 @@
       console.error('Error al notificar por Telegram:', err);
     }
 
-    say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda este código para consultar su estado: ' + (data || 'No disponible') + '. Entra a barber-beauty.netlify.app/consulta.html y usa también el teléfono que registraste.','success');
+    say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda este código para consultar su estado: ' + (data || 'No disponible') + '. Entra a barber-beauty.pages.dev/consulta.html y usa también el teléfono que registraste.','success');
     form.reset();
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
