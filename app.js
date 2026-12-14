@@ -36,9 +36,66 @@
     }
   }
 
+  // Fotografías ilustrativas gratuitas de Unsplash; se enlaza la autoría en cada tarjeta.
+  const servicePhotos = {
+    fade: {
+      src:'https://images.unsplash.com/photo-1792636893217-4a317c0e4661?auto=format&fit=crop&w=1000&q=82',
+      alt:'Corte masculino con textura y degradado',
+      credit:'Langanis Studio',
+      page:'https://unsplash.com/photos/textured-fade-haircut-on-person-nahzpyAy-hw'
+    },
+    barbering: {
+      src:'https://images.unsplash.com/photo-1703792686383-4f307cbfa544?auto=format&fit=crop&w=1000&q=82',
+      alt:'Cliente recibiendo un corte en barbería',
+      credit:'Kawê Rodrigues',
+      page:'https://unsplash.com/photos/a-man-getting-his-hair-cut-at-a-barber-shop-2hCDn1YxbEM'
+    },
+    styling: {
+      src:'https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=1000&q=82',
+      alt:'Barbero trabajando el peinado de un cliente',
+      credit:'delfina pan',
+      page:'https://unsplash.com/photos/barber-blow-drying-hair-in-salon-wJoB8D3hnzc'
+    },
+    nails: {
+      src:'https://images.unsplash.com/photo-1672405313394-93dff75eae32?auto=format&fit=crop&w=1000&q=82',
+      alt:'Manicure con esmalte azul y blanco',
+      credit:'Konstantin Shmatov',
+      page:'https://unsplash.com/photos/a-womans-hand-with-a-blue-and-white-manicure-k7W22Jh0GfY'
+    },
+    manicure: {
+      src:'https://images.unsplash.com/photo-1792679430537-e839a310e071?auto=format&fit=crop&w=1000&q=82',
+      alt:'Aplicación profesional de esmalte en uñas',
+      credit:'Stefan Vibes',
+      page:'https://unsplash.com/photos/manicurist-applying-gel-polish-Fr_hnLyqWrk'
+    }
+  };
+
+  function photoForService(service) {
+    const name = String(service.name || '').toLocaleLowerCase('es-MX');
+    if (service.category === 'nails') {
+      return /gel|acrí|acril|aplic|manicur|esmalt|retiro|pedicur/.test(name)
+        ? servicePhotos.manicure : servicePhotos.nails;
+    }
+    if (/fade|degrad|desvanec|taper/.test(name)) return servicePhotos.fade;
+    if (/peinad|estil|barba|diseñ|disen/.test(name)) return servicePhotos.styling;
+    return servicePhotos.barbering;
+  }
+
   function renderServices(filter='all') {
     const shown = services.filter(s => filter==='all' || s.category===filter);
-    grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div><button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
+    grid.innerHTML = shown.map(s => {
+      const photo = photoForService(s);
+      return `<article class="service-card">
+        <div class="service-photo-wrap">
+          <img class="service-photo" src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
+          <a class="photo-credit" href="${photo.page}" target="_blank" rel="noopener noreferrer">Foto: ${esc(photo.credit)} / Unsplash</a>
+        </div>
+        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div>
+        <h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p>
+        <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div>
+        <button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button>
+      </article>`;
+    }).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
     document.querySelectorAll('.filter').forEach(button => {
       const selected = button.dataset.filter === filter;
       button.classList.toggle('active', selected);
