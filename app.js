@@ -16,6 +16,26 @@
   const mins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
   const fmt = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
 
+
+  function updateProviders() {
+    const selectedService = services.find(s => s.id === serviceSelect.value);
+    const available = selectedService
+      ? [...new Map(services.filter(s => s.provider_id === selectedService.provider_id).map(s => [s.provider_id, {id:s.provider_id,name:s.provider_name}])).values()]
+      : [...new Map(services.map(s => [s.provider_id, {id:s.provider_id,name:s.provider_name}])).values()];
+    const current = providerSelect.value;
+    providerSelect.innerHTML = '<option value="">Selecciona profesional</option>' +
+      available.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('');
+    if (selectedService && available.length === 1) {
+      providerSelect.value = available[0].id;
+      document.querySelector('#provider-help').textContent = 'Este servicio lo realiza ' + available[0].name + '.';
+    } else {
+      providerSelect.value = available.some(p => p.id === current) ? current : '';
+      document.querySelector('#provider-help').textContent = selectedService
+        ? 'Selecciona a la persona que realizará tu servicio.'
+        : 'Primero elige un servicio para mostrar al profesional correspondiente.';
+    }
+  }
+
   function renderServices(filter='all') {
     const shown = services.filter(s => filter==='all' || s.category===filter);
     grid.innerHTML = shown.map(s => `<article class="service-card"><div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">$ ${Number(s.price).toLocaleString('es-MX')}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p><div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div></article>`).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
@@ -43,8 +63,7 @@
     services=data.map(s=>({...s,provider_name:s.providers?.name||''}));
     renderServices();
     serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — $${s.price}</option>`).join('');
-    const providers=[...new Map(services.map(s=>[s.provider_id,{id:s.provider_id,name:s.provider_name}])).values()];
-    providerSelect.innerHTML='<option value="">Selecciona profesional</option>'+providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    updateProviders();
   }
 
   document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
@@ -102,7 +121,8 @@
     timeSelect.disabled=!options.length;
   }
 
-  [serviceSelect,providerSelect,dateInput].forEach(el=>el.addEventListener('change',loadTimes));
+  serviceSelect.addEventListener('change', () => { updateProviders(); loadTimes(); });
+  [providerSelect,dateInput].forEach(el=>el.addEventListener('change',loadTimes));
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();
