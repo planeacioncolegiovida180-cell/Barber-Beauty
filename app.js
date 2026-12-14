@@ -233,7 +233,7 @@
       if(!conflict)options.push(fmt(start));
     }
 
-    timeSelect.innerHTML='<option value="">Selecciona horario</option>'+options.map(t=>`<option value="${t}">${t}</option>`).join('');
+    timeSelect.innerHTML='<option value="">Selecciona horario</option>'+options.map(t=>`<option value="${t}">${displayTime(t)}</option>`).join('');
     if(!options.length)timeSelect.innerHTML='<option value="">No hay horarios disponibles</option>';
     timeSelect.disabled=!options.length;
   }
