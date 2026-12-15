@@ -54,24 +54,18 @@
     </form>
     <section id="panel" hidden>
       <div class="agenda-heading">
-        <div><h3>Agenda diaria</h3><p class="muted" id="agenda-label"></p></div>
+        <div><h3>Administrar citas</h3><p class="muted" id="agenda-label">Consulta todas las citas por estado, sin importar la fecha.</p></div>
         <button id="logout" class="button button-dark" type="button">Cerrar sesión</button>
       </div>
       <div class="agenda-toolbar">
-        <label>Fecha<input id="agenda-date" type="date"></label>
         <label>Profesional<select id="provider-filter"><option value="all">Todos</option></select></label>
-        <div class="agenda-actions">
-          <button id="previous-day" class="filter" type="button">← Día anterior</button>
-          <button id="today" class="filter" type="button">Hoy</button>
-          <button id="next-day" class="filter" type="button">Día siguiente →</button>
-          <button id="refresh" class="filter" type="button">Actualizar</button>
-        </div>
+        <div class="agenda-actions"><button id="refresh" class="filter" type="button">Actualizar citas</button></div>
       </div>
-      <div class="agenda-stats" aria-live="polite">
-        <div class="agenda-stat"><span>Total de citas</span><strong id="count-total">0</strong></div>
-        <div class="agenda-stat"><span>Pendientes</span><strong id="count-pending">0</strong></div>
-        <div class="agenda-stat"><span>Confirmadas</span><strong id="count-confirmed">0</strong></div>
-        <div class="agenda-stat"><span>Canceladas</span><strong id="count-cancelled">0</strong></div>
+      <div class="agenda-stats" aria-label="Filtrar citas por estado">
+        <div class="agenda-stat"><button class="agenda-stat-button active" type="button" data-status-filter="all" aria-pressed="true"><span>Todas las citas</span><strong id="count-total">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="pending" aria-pressed="false"><span>Pendientes</span><strong id="count-pending">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="confirmed" aria-pressed="false"><span>Confirmadas</span><strong id="count-confirmed">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="cancelled" aria-pressed="false"><span>Canceladas</span><strong id="count-cancelled">0</strong></button></div>
       </div>
       <div id="panel-status" class="message" role="status"></div>
       <div id="appointments" class="service-grid" style="margin-top:18px"></div>
