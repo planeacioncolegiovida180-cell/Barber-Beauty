@@ -128,3 +128,7 @@ footer p,footer>a{font-size:12px}
 .availability-help{margin:-3px 0 19px;padding:12px 14px;background:#f4f0e8;border-left:3px solid #b99a68;color:#514c43;font-size:12px;line-height:1.65}
 .availability-help strong{display:block;margin-bottom:3px;color:#292722;font-size:12px}
 @media(max-width:440px){.availability-help{font-size:12px;padding:11px 12px}}
+
+
+/* Logo transparente: respaldo crema para conservar el contraste sobre secciones oscuras */
+.hero-logo,.footer-logo{background:#f4f0e8;padding:10px;box-shadow:0 12px 35px #00000012}
