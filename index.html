@@ -43,6 +43,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .booking-code-box{margin-top:18px;padding:20px;background:#fff;border:1px solid var(--line);text-align:center}
+    .booking-code-label{display:block;font-size:10px;letter-spacing:1.5px;font-weight:700;color:#777}
+    .booking-code-value{display:block;margin:8px 0 14px;font-size:clamp(25px,5vw,34px);letter-spacing:2px;color:var(--ink)}
+    .copy-booking-code{display:inline-flex;min-height:40px;cursor:pointer}
+    .booking-code-box p{font-size:12px;line-height:1.6;color:#625e56;margin:12px 0 5px}
+    .booking-code-box>a{font-size:12px;font-weight:700;color:var(--ink);text-decoration:underline}
+  </style>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script><script defer src="app.js"></script>
 </head>
@@ -67,6 +76,14 @@
       <label>Nota (opcional)<textarea id="notes" rows="3" maxlength="400" placeholder="¿Hay algo que debamos saber? (opcional)"></textarea></label>
       <button class="button button-dark submit" type="submit">Enviar solicitud <span>→</span></button>
       <p class="form-note">No se realiza ningún cobro. Te contactaremos por WhatsApp para confirmar. Al enviar tu solicitud, consulta nuestro <a href="privacidad.html">aviso de privacidad</a>.</p><div id="form-message" class="message" role="status" aria-live="polite"></div>
+      <div id="booking-code-box" class="booking-code-box" hidden>
+        <span class="booking-code-label">TU CÓDIGO DE CITA</span>
+        <strong id="booking-code-value" class="booking-code-value"></strong>
+        <button id="copy-booking-code" class="button button-light copy-booking-code" type="button">Copiar código</button>
+        <p>Guárdalo para consultar tu cita. También necesitarás el teléfono que registraste.</p>
+        <a href="consulta.html">Consultar mi cita</a>
+      </div>
+
     </form>
   </section>
   <section class="location-section" id="ubicacion">
