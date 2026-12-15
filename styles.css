@@ -138,3 +138,11 @@ footer p,footer>a{font-size:12px}
 .hero-logo,.footer-logo{background:var(--cream);padding:14px;box-shadow:none}
 .brand-logo img{background:transparent}
 @media(max-width:760px){.hero-logo,.footer-logo{padding:10px}}
+
+/* BB17: integrar el PNG transparente al fondo real de cada sección */
+.hero-logo,.footer-logo{
+  background:transparent;
+  padding:0;
+  box-shadow:none;
+}
+.brand-logo img{background:transparent}
