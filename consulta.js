@@ -25,7 +25,7 @@
     event.preventDefault();
     result.hidden = true;
     result.innerHTML = '';
-    const id = codeInput.value.trim();
+    const id = codeInput.value.trim().toUpperCase();
     const phone = phoneInput.value.trim();
     const button = form.querySelector('button[type="submit"]');
     if (!id || !phone) { say('Escribe el código y el teléfono.', 'error'); return; }
@@ -33,7 +33,7 @@
     button.textContent = 'Consultando…';
     say('');
     const {data,error} = await db.rpc('lookup_customer_appointment', {
-      p_appointment_id: id,
+      p_appointment_code: id,
       p_phone: phone
     });
     button.disabled = false;
