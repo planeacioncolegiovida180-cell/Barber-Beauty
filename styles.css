@@ -193,3 +193,71 @@ footer>a{color:#d9b4a9}
 @media(prefers-reduced-motion:no-preference){
  .button,.service-book-button{transition:background-color .2s ease,color .2s ease,transform .2s ease}
 }
+
+/* BB19: equilibrio visual femenino-masculino y controles más suaves */
+:root{
+  --ink:#292725;
+  --cream:#eee8df;
+  --paper:#faf8f4;
+  --gold:#b59668;
+  --muted:#6f6a64;
+  --line:#ded8cf;
+  --rose:#b78d86;
+  --rose-deep:#98746e;
+  --rose-light:#f1e9e5;
+}
+body,.topbar,.section{background:var(--paper)}
+.hero,footer{background:#292a28}
+.hero h1 em,.booking-intro h2 em,.location-copy h2 em{color:#c9a987}
+.eyebrow,.service-category,.location-label{color:#a8875c}
+.hero-text{color:#d5d1c9}
+.booking-section,.location-section{background:#eee8df}
+.booking-form,.location-card{background:#faf8f4;border-color:#ded8cf}
+.button{
+  border-radius:8px;
+}
+.button-light{background:#eee8df;color:#292725}
+.button-dark{background:#343431;color:#fff}
+.button-dark:hover{background:#4a4843}
+.filter{
+  border-radius:18px;
+  padding:10px 16px 11px;
+  border:1px solid transparent;
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease;
+}
+.filter.active{
+  background:#e9dfd5;
+  border-color:#c9b69c;
+  color:#4b4035;
+  border-bottom:1px solid #c9b69c;
+}
+.filter:hover{background:#f0e9e2;color:#4b4035}
+.filters{gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.service-card{border-radius:10px}
+.service-photo-wrap{background:#e8e1d8}
+.service-book-button{color:#403c36}
+.service-book-button span{color:#a8875c}
+.booking-form input,.booking-form select,.booking-form textarea{
+  border-radius:7px;
+  border-color:#dcd4ca;
+}
+.booking-form input:focus,.booking-form select:focus,.booking-form textarea:focus{
+  border-color:#b59668;
+  outline-color:#b59668;
+}
+.availability-help,.lookup-instructions{
+  background:#f1ebe4;
+  border-left-color:#b59668;
+}
+.lookup-step{color:#8c704b}
+footer p,footer>a{color:#d5d0c7}
+footer>a{color:#c9a987}
+.photo-credit{background:#292a28dc}
+.service-book-button:focus-visible,.filter:focus-visible{
+  outline:2px solid #b59668;
+  outline-offset:3px;
+}
+@media(max-width:760px){
+  .filters{gap:8px}
+  .filter{padding:9px 13px 10px}
+}
