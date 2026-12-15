@@ -5,7 +5,9 @@
   const login = $('#login'), panel = $('#panel'), cards = $('#appointments');
   const status = $('#status'), panelStatus = $('#panel-status');
   const providerFilter = $('#provider-filter');
+  const monthFilter = $('#month-filter');
   let db, providersLoaded = false, loading = false, allAppointments = [], statusFilter = 'all';
+  let selectedMonth = localDate().slice(0, 7);
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -31,6 +33,27 @@
     pending:'Pendiente', confirmed:'Confirmada', cancelled:'Cancelada'
   }[value] || value || 'Sin estado');
 
+  function monthLabel(value) {
+    const [year, month] = value.split('-').map(Number);
+    return new Date(year, month - 1, 1).toLocaleDateString('es-MX', { month:'long', year:'numeric' });
+  }
+
+  function populateMonthOptions(data) {
+    const months = new Set([localDate().slice(0, 7), selectedMonth]);
+    (data || []).forEach(item => {
+      if (item.appointment_date) months.add(String(item.appointment_date).slice(0, 7));
+    });
+    monthFilter.innerHTML = '<option value="all">Todos los meses</option>';
+    [...months].filter(Boolean).sort((a,b) => b.localeCompare(a)).forEach(month => {
+      const option = document.createElement('option');
+      option.value = month;
+      option.textContent = monthLabel(month);
+      monthFilter.appendChild(option);
+    });
+    monthFilter.value = selectedMonth === 'all' || months.has(selectedMonth) ? selectedMonth : 'all';
+    selectedMonth = monthFilter.value;
+  }
+
   async function loadProviders() {
     if (providersLoaded) return;
     const { data, error } = await db.from('providers').select('id,name').order('name');
@@ -48,8 +71,11 @@
   }
 
   function renderAppointments(data) {
-    const counts = { total:data.length, pending:0, confirmed:0, cancelled:0 };
-    data.forEach(item => { if (Object.prototype.hasOwnProperty.call(counts,item.status)) counts[item.status]++; });
+    const monthData = selectedMonth === 'all'
+      ? data
+      : data.filter(item => String(item.appointment_date || '').slice(0, 7) === selectedMonth);
+    const counts = { total:monthData.length, pending:0, confirmed:0, cancelled:0 };
+    monthData.forEach(item => { if (Object.prototype.hasOwnProperty.call(counts,item.status)) counts[item.status]++; });
     $('#count-total').textContent = counts.total;
     $('#count-pending').textContent = counts.pending;
     $('#count-confirmed').textContent = counts.confirmed;
@@ -58,10 +84,11 @@
       button.classList.toggle('active',button.dataset.statusFilter===statusFilter);
       button.setAttribute('aria-pressed',String(button.dataset.statusFilter===statusFilter));
     });
-    const visible = statusFilter==='all' ? data : data.filter(item=>item.status===statusFilter);
+    const visible = statusFilter==='all' ? monthData : monthData.filter(item=>item.status===statusFilter);
     if (!visible.length) {
-      const label = statusFilter==='all' ? 'No hay citas registradas' : 'No hay citas con estado: '+statusLabel(statusFilter).toLowerCase();
-      cards.innerHTML='<div class="agenda-empty"><h3>'+esc(label)+'</h3><p class="muted">Cuando existan citas en esta categoría, aparecerán aquí.</p></div>';
+      const period = selectedMonth === 'all' ? 'en ningún mes' : 'en '+monthLabel(selectedMonth);
+      const label = statusFilter==='all' ? 'No hay citas registradas '+period : 'No hay citas '+statusLabel(statusFilter).toLowerCase()+'s '+period;
+      cards.innerHTML='<div class="agenda-empty"><h3>'+esc(label)+'</h3><p class="muted">Prueba con otro mes o selecciona “Todos los meses”.</p></div>';
       return;
     }
     cards.innerHTML=visible.map(appointment=>{
@@ -110,6 +137,7 @@
     loading=false;
     if(error){showMessage(panelStatus,'No se pudieron cargar las citas: '+error.message,'error');cards.innerHTML='';return;}
     allAppointments=data||[];
+    populateMonthOptions(allAppointments);
     showMessage(panelStatus,allAppointments.length+' cita(s) cargada(s).');
     renderAppointments(allAppointments);
   }
@@ -158,6 +186,10 @@
   });
   $('#refresh').addEventListener('click',refresh);
   providerFilter.addEventListener('change',refresh);
+  monthFilter.addEventListener('change',()=>{
+    selectedMonth=monthFilter.value;
+    renderAppointments(allAppointments);
+  });
   document.querySelectorAll('[data-status-filter]').forEach(button=>{
     button.addEventListener('click',()=>{
       statusFilter=button.dataset.statusFilter;
