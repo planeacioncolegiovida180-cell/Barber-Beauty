@@ -7,7 +7,7 @@
   const providerFilter = $('#provider-filter');
   const monthFilter = $('#month-filter');
   let db, providersLoaded = false, loading = false, allAppointments = [], statusFilter = 'all';
-  let selectedMonth = localDate().slice(0, 7);
+  let selectedMonth;
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -18,6 +18,7 @@
     const day = String(date.getDate()).padStart(2, '0');
     return year + '-' + month + '-' + day;
   };
+  selectedMonth = localDate().slice(0, 7);
   const showMessage = (element, message, type = '') => {
     element.textContent = message;
     element.className = 'message ' + type;
