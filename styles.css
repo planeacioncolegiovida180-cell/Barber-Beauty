@@ -132,3 +132,9 @@ footer p,footer>a{font-size:12px}
 
 /* Logo transparente: respaldo crema para conservar el contraste sobre secciones oscuras */
 .hero-logo,.footer-logo{background:#f4f0e8;padding:10px;box-shadow:0 12px 35px #00000012}
+
+
+/* BB16: logo transparente integrado al diseño */
+.hero-logo,.footer-logo{background:var(--cream);padding:14px;box-shadow:none}
+.brand-logo img{background:transparent}
+@media(max-width:760px){.hero-logo,.footer-logo{padding:10px}}
