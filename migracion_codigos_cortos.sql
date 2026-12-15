@@ -79,7 +79,7 @@ as $$
   join public.providers p on p.id = a.provider_id
   where (
       a.public_code = upper(trim(coalesce(p_appointment_code, '')))
-      or a.id::text = trim(coalesce(p_appointment_code, ''))
+      or lower(a.id::text) = lower(trim(coalesce(p_appointment_code, '')))
     )
     and regexp_replace(coalesce(a.phone, ''), '[^0-9]', '', 'g')
         = regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g')
