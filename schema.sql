@@ -29,6 +29,8 @@ create table if not exists public.appointments (
   start_time time not null,
   end_time time not null,
   status text not null default 'pending' check (status in ('pending','confirmed','cancelled')),
+  attendance_status text check (attendance_status in ('attended','no_show')),
+  attendance_updated_at timestamptz,
   notes text,
   created_at timestamptz not null default now(),
   check (end_time > start_time),
