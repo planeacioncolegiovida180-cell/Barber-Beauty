@@ -91,3 +91,5 @@ grant execute on function public.get_appointment_public_code(uuid) to anon, auth
 
 revoke all on function public.lookup_customer_appointment(text, text) from public;
 grant execute on function public.lookup_customer_appointment(text, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
