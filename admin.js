@@ -8,6 +8,7 @@
   const monthFilter = $('#month-filter');
   let db, providersLoaded = false, loading = false, allAppointments = [], statusFilter = 'all';
   let selectedMonth;
+  let attendanceFilter = 'all';
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -33,6 +34,7 @@
   const statusLabel = (value) => ({
     pending:'Pendiente', confirmed:'Confirmada', cancelled:'Cancelada'
   }[value] || value || 'Sin estado');
+  const attendanceLabel = (value) => value === 'attended' ? 'Atendida' : value === 'no_show' ? 'No atendida' : 'Sin registrar';
 
   function monthLabel(value) {
     const [year, month] = value.split('-').map(Number);
@@ -77,6 +79,20 @@
       : data.filter(item => String(item.appointment_date || '').slice(0, 7) === selectedMonth);
     const counts = { total:monthData.length, pending:0, confirmed:0, cancelled:0 };
     monthData.forEach(item => { if (Object.prototype.hasOwnProperty.call(counts,item.status)) counts[item.status]++; });
+    const confirmedData = monthData.filter(item => item.status === 'confirmed');
+    const attendanceCounts = {
+      attended: confirmedData.filter(item => item.attendance_status === 'attended').length,
+      no_show: confirmedData.filter(item => item.attendance_status === 'no_show').length,
+      unmarked: confirmedData.filter(item => !item.attendance_status).length
+    };
+    $('#count-attended').textContent = attendanceCounts.attended;
+    $('#count-no-show').textContent = attendanceCounts.no_show;
+    $('#count-unmarked').textContent = attendanceCounts.unmarked;
+    $('#confirmed-subfilters').hidden = statusFilter !== 'confirmed';
+    document.querySelectorAll('[data-attendance-filter]').forEach(button => {
+      button.classList.toggle('active', button.dataset.attendanceFilter === attendanceFilter);
+      button.setAttribute('aria-pressed', String(button.dataset.attendanceFilter === attendanceFilter));
+    });
     $('#count-total').textContent = counts.total;
     $('#count-pending').textContent = counts.pending;
     $('#count-confirmed').textContent = counts.confirmed;
@@ -85,7 +101,10 @@
       button.classList.toggle('active',button.dataset.statusFilter===statusFilter);
       button.setAttribute('aria-pressed',String(button.dataset.statusFilter===statusFilter));
     });
-    const visible = statusFilter==='all' ? monthData : monthData.filter(item=>item.status===statusFilter);
+    let visible = statusFilter==='all' ? monthData : monthData.filter(item=>item.status===statusFilter);
+    if (statusFilter === 'confirmed' && attendanceFilter !== 'all') {
+      visible = visible.filter(item => attendanceFilter === 'unmarked' ? !item.attendance_status : item.attendance_status === attendanceFilter);
+    }
     if (!visible.length) {
       const period = selectedMonth === 'all' ? 'en ningún mes' : 'en '+monthLabel(selectedMonth);
       const label = statusFilter==='all' ? 'No hay citas registradas '+period : 'No hay citas '+statusLabel(statusFilter).toLowerCase()+'s '+period;
@@ -108,6 +127,11 @@
       const statusClass='status-'+(['pending','confirmed','cancelled'].includes(appointment.status)?appointment.status:'pending');
       const actions=[];
       if(appointment.status==='pending') actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-status="confirmed">Confirmar cita</button>');
+      if(appointment.status==='confirmed') {
+        actions.push('<span class="status-pill attendance-'+(appointment.attendance_status || 'unmarked')+'">'+esc(attendanceLabel(appointment.attendance_status))+'</span>');
+        actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-attendance="attended">'+(appointment.attendance_status==='attended'?'✓ Atendida':'Marcar atendida')+'</button>');
+        actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-attendance="no_show">'+(appointment.attendance_status==='no_show'?'✓ No atendida':'Marcar no atendida')+'</button>');
+      }
       if(appointment.status!=='cancelled') actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-status="cancelled">Cancelar cita</button>');
       return '<article class="appointment-card"><div class="service-top"><span class="status-pill '+statusClass+'">'+esc(statusLabel(appointment.status))+'</span><span class="service-price">'+(service?.price!=null?esc(money(service.price))+' MXN':'')+'</span></div>'+
         '<div class="appointment-time">'+esc(prettyDate(appointment.appointment_date))+' · '+esc(displayTime(appointment.start_time))+' – '+esc(displayTime(appointment.end_time))+'</div>'+
@@ -116,10 +140,13 @@
     }).join('');
     cards.querySelectorAll('button[data-id]').forEach(button=>{
       button.addEventListener('click',async()=>{
-        const action=button.dataset.status==='confirmed'?'confirmar':'cancelar';
+        const update = button.dataset.attendance
+          ? { attendance_status: button.dataset.attendance }
+          : { status: button.dataset.status };
+        const action = button.dataset.attendance === 'attended' ? 'marcar como atendida' : button.dataset.attendance === 'no_show' ? 'marcar como no atendida' : button.dataset.status === 'confirmed' ? 'confirmar' : 'cancelar';
         if(!window.confirm('¿Deseas '+action+' esta cita?')) return;
         button.disabled=true;
-        const {error}=await db.from('appointments').update({status:button.dataset.status}).eq('id',button.dataset.id);
+        const {error}=await db.from('appointments').update(update).eq('id',button.dataset.id);
         if(error){showMessage(panelStatus,'No se pudo actualizar la cita: '+error.message,'error');button.disabled=false;}
         else{showMessage(panelStatus,'Cita actualizada correctamente.','success');await refresh();}
       });
@@ -131,7 +158,7 @@
     loading=true;
     showMessage(panelStatus,'Cargando todas las citas…');
     let query=db.from('appointments')
-      .select('id,service_id,provider_id,customer_name,phone,appointment_date,start_time,end_time,status,notes,created_at,services(name,price),providers(name)')
+      .select('id,service_id,provider_id,customer_name,phone,appointment_date,start_time,end_time,status,attendance_status,notes,created_at,services(name,price),providers(name)')
       .order('appointment_date',{ascending:false}).order('start_time',{ascending:true});
     if(providerFilter.value!=='all') query=query.eq('provider_id',providerFilter.value);
     const {data,error}=await query;
@@ -150,6 +177,8 @@
     login.hidden = active;
     panel.hidden = !active;
     if (active) {
+      selectedMonth = localDate().slice(0, 7);
+      attendanceFilter = 'all';
       await loadProviders();
       await refresh();
     }
@@ -194,6 +223,13 @@
   document.querySelectorAll('[data-status-filter]').forEach(button=>{
     button.addEventListener('click',()=>{
       statusFilter=button.dataset.statusFilter;
+      attendanceFilter='all';
+      renderAppointments(allAppointments);
+    });
+  });
+  document.querySelectorAll('[data-attendance-filter]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      attendanceFilter=button.dataset.attendanceFilter;
       renderAppointments(allAppointments);
     });
   });
