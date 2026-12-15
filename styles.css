@@ -146,3 +146,50 @@ footer p,footer>a{font-size:12px}
   box-shadow:none;
 }
 .brand-logo img{background:transparent}
+
+/* BB18: identidad visual coordinada con el rose gold del logotipo */
+:root{
+  --ink:#292329;
+  --cream:#f3e7e7;
+  --paper:#fcf8f7;
+  --gold:#b78d68;
+  --muted:#71656a;
+  --line:#e7d9d9;
+  --rose:#b77e89;
+  --rose-deep:#98636f;
+  --rose-light:#f7eeee;
+}
+body{background:var(--paper);color:var(--ink)}
+.topbar{background:var(--paper)}
+.top-link{border-bottom-color:var(--rose)}
+.brand-mark{border-color:var(--gold)}
+.brand-mark span,.brand i,.eyebrow,.service-category,.location-label{color:var(--rose-deep)}
+.hero{background:#2c252b}
+.hero h1 em,.booking-intro h2 em,.location-copy h2 em{color:#d6a9a9}
+.hero-text{color:#e0d5d8}
+.button-light{background:#f3e7e7;color:#332a30}
+.button-light:hover{background:#ead7d9}
+.button-dark{background:#332a30;color:#fff7f5}
+.button-dark:hover{background:#51404a}
+.section{background:var(--paper)}
+.service-card{background:#fffdfc;border-color:#eadede}
+.service-photo-wrap{background:#f0e5e4}
+.service-price{color:var(--rose-deep)}
+.filter.active{border-bottom-color:var(--rose);color:var(--rose-deep)}
+.filter:hover{color:var(--rose-deep)}
+.booking-section,.location-section{background:#f3e7e7}
+.booking-form,.location-card{background:#fffaf9;border-color:#e8d8d9}
+.booking-form input:focus,.booking-form select:focus,.booking-form textarea:focus{border-color:var(--rose);outline-color:var(--rose)}
+.hours{border-top-color:#ddc9cb}
+.location-card .button-dark{background:#332a30}
+footer{background:#2c252b}
+footer p,footer>a{color:#e3d6d9}
+footer>a{color:#d9b4a9}
+.photo-credit{background:#332a30d9}
+.service-book-button{border-top-color:#eadede}
+.service-book-button span{color:var(--rose-deep)}
+.availability-help,.lookup-instructions{background:#f7eeee;border-left-color:var(--rose)}
+.lookup-step{color:var(--rose-deep)}
+@media(prefers-reduced-motion:no-preference){
+ .button,.service-book-button{transition:background-color .2s ease,color .2s ease,transform .2s ease}
+}
