@@ -9,6 +9,9 @@
   const timeSelect = document.querySelector('#time');
   const form = document.querySelector('#booking-form');
   const message = document.querySelector('#form-message');
+  const bookingCodeBox = document.querySelector('#booking-code-box');
+  const bookingCodeValue = document.querySelector('#booking-code-value');
+  const copyBookingCode = document.querySelector('#copy-booking-code');
   let db, services = [], busy = [];
   const today = new Date();
   dateInput.min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -244,6 +247,7 @@
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!db)return;
+    if (bookingCodeBox) bookingCodeBox.hidden = true;
 
     const service_id=serviceSelect.value,provider_id=providerSelect.value,date=dateInput.value,start_time=timeSelect.value;
     const customer_name=document.querySelector('#customer-name').value.trim();
@@ -302,11 +306,34 @@
       console.error('Error al notificar por Telegram:', err);
     }
 
-    say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda este código para consultar su estado: ' + (data || 'No disponible') + '. Entra a barber-beauty.pages.dev/consulta.html y usa también el teléfono que registraste.','success');
+    const { data: shortCode, error: shortCodeError } = await db.rpc('get_appointment_public_code', {
+      p_appointment_id: data
+    });
+    if (shortCodeError || !shortCode) {
+      console.error('No se pudo recuperar el código corto:', shortCodeError);
+      say('¡Solicitud enviada! Tu cita está pendiente. Escríbenos por WhatsApp para obtener tu código de consulta.','success');
+    } else {
+      bookingCodeValue.textContent = shortCode;
+      bookingCodeBox.hidden = false;
+      say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda tu código y consulta el estado junto con tu teléfono en la sección «Consultar cita».','success');
+    }
     form.reset();
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
   });
+
+  if (copyBookingCode) {
+    copyBookingCode.addEventListener('click', async () => {
+      const code = bookingCodeValue.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(code);
+        copyBookingCode.textContent = 'Copiado';
+        setTimeout(() => { copyBookingCode.textContent = 'Copiar código'; }, 1800);
+      } catch (_) {
+        say('No se pudo copiar automáticamente. Selecciona el código y cópialo.','error');
+      }
+    });
+  }
 
   load();
 })();
