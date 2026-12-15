@@ -85,6 +85,7 @@
       no_show: confirmedData.filter(item => item.attendance_status === 'no_show').length,
       unmarked: confirmedData.filter(item => !item.attendance_status).length
     };
+    $('#count-confirmed-all').textContent = confirmedData.length;
     $('#count-attended').textContent = attendanceCounts.attended;
     $('#count-no-show').textContent = attendanceCounts.no_show;
     $('#count-unmarked').textContent = attendanceCounts.unmarked;
@@ -141,7 +142,7 @@
     cards.querySelectorAll('button[data-id]').forEach(button=>{
       button.addEventListener('click',async()=>{
         const update = button.dataset.attendance
-          ? { attendance_status: button.dataset.attendance }
+          ? { attendance_status: button.dataset.attendance, attendance_updated_at: new Date().toISOString() }
           : { status: button.dataset.status };
         const action = button.dataset.attendance === 'attended' ? 'marcar como atendida' : button.dataset.attendance === 'no_show' ? 'marcar como no atendida' : button.dataset.status === 'confirmed' ? 'confirmar' : 'cancelar';
         if(!window.confirm('¿Deseas '+action+' esta cita?')) return;
