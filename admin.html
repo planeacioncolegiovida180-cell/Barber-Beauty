@@ -33,8 +33,19 @@
     .status-confirmed{background:#dcefe2;color:#205b35}
     .status-cancelled{background:#f6dddd;color:#8a2929}
     .agenda-empty{padding:28px;text-align:center;border:1px dashed #b9ad98;border-radius:12px}
+    .confirmed-subfilters{margin:4px 0 22px;padding:16px;border:1px solid rgba(150,130,95,.25);border-radius:12px;background:rgba(255,255,255,.38)}
+    .confirmed-subfilters[hidden]{display:none}
+    .attendance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .attendance-filter{padding:12px;text-align:left;border:1px solid rgba(150,130,95,.3);border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+    .attendance-filter.active{border:2px solid var(--gold);background:#eee8df}
+    .attendance-filter span,.attendance-filter strong{display:block}
+    .attendance-filter span{font-size:.8rem;opacity:.8}
+    .attendance-filter strong{font-size:1.35rem;margin-top:5px}
+    .attendance-attended{background:#dcefe2;color:#205b35}
+    .attendance-no_show{background:#f6dddd;color:#8a2929}
+    .attendance-unmarked{background:#eee;color:#555}
     .agenda-note{font-size:.9rem;opacity:.8}
-    @media(max-width:640px){.agenda-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-toolbar>*{width:100%}.agenda-actions button{flex:1}}
+    @media(max-width:640px){.agenda-stats,.attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-toolbar>*{width:100%}.agenda-actions button{flex:1}}
   </style>
 </head>
 <body>
@@ -67,6 +78,15 @@
         <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="pending" aria-pressed="false"><span>Pendientes</span><strong id="count-pending">0</strong></button></div>
         <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="confirmed" aria-pressed="false"><span>Confirmadas</span><strong id="count-confirmed">0</strong></button></div>
         <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="cancelled" aria-pressed="false"><span>Canceladas</span><strong id="count-cancelled">0</strong></button></div>
+      </div>
+      <div id="confirmed-subfilters" class="confirmed-subfilters" hidden aria-label="Filtrar citas confirmadas por asistencia">
+        <p class="muted">Seguimiento de citas confirmadas</p>
+        <div class="attendance-stats">
+          <button class="attendance-filter active" type="button" data-attendance-filter="all" aria-pressed="true"><span>Todas las confirmadas</span><strong id="count-confirmed-all">—</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="attended" aria-pressed="false"><span>Atendidas</span><strong id="count-attended">0</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="no_show" aria-pressed="false"><span>No atendidas</span><strong id="count-no-show">0</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="unmarked" aria-pressed="false"><span>Sin registrar</span><strong id="count-unmarked">0</strong></button>
+        </div>
       </div>
       <div id="panel-status" class="message" role="status"></div>
       <div id="appointments" class="service-grid" style="margin-top:18px"></div>
