@@ -232,6 +232,7 @@
       if(isToday&&start<=currentMinute)continue;
       const end=start+duration;
       const available=busyResults
+        .filter(item=>start>=mins(String(item.provider.work_start).slice(0,5))&&end<=mins(String(item.provider.work_end).slice(0,5)))
         .filter(item=>!item.busy.some(b=>start<mins(String(b.end_time).slice(0,5))&&end>mins(String(b.start_time).slice(0,5))))
         .sort((a,b)=>a.provider.appointment_count-b.provider.appointment_count||String(a.provider.provider_name).localeCompare(String(b.provider.provider_name),'es'));
       if(available.length){
