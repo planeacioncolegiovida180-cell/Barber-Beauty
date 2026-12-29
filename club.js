@@ -115,7 +115,6 @@
     const {data,error}=await db.rpc('club_register_membership',{p_member_number:$('#phone').value.replace(/\\D/g,''),p_full_name:$('#full-name').value.trim(),p_phone:$('#phone').value.trim(),p_ine_verified:$('#ine-verified').checked,p_plan_id:$('#plan-id').value,p_payment_method:$('#payment-method').value});
     b.disabled=false;
     if(error){message(panelStatus,error.message,'error');return;}
-    const savedPhone=$('#phone').value.trim();
     message(panelStatus,'Membresía y pago registrados. Vigencia de 30 días activada. Ahora puedes enviar la bienvenida por WhatsApp.','success');
     e.currentTarget.reset();$('#member-number').value='';
     await load();
