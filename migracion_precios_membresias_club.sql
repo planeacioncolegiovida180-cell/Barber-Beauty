@@ -1,4 +1,4 @@
--- CLUB BARBER & BEAUTY | Actualización de precios de membresías
+-- CLUB BARBER & BEAUTY | Actualización de precios de membresías: Básico $269, Plus $549 y Premium $899
 -- Ejecutar en Supabase > SQL Editor.
 -- Los límites de beneficios ya están implementados en club_redeem_benefit:
 -- Básico: 2 cortes titular (uno por visita) y 2 cortesías por periodo.
@@ -9,15 +9,15 @@
 -- club_start_visit limita todos los planes a dos visitas por periodo.
 
 update public.club_plans
-set name='Básico', price=299, active=true
+set name='Básico', price=269, active=true
 where id='basic';
 
 update public.club_plans
-set name='Plus', price=599, active=true
+set name='Plus', price=549, active=true
 where id='plus';
 
 update public.club_plans
-set name='Premium', price=949, active=true
+set name='Premium', price=899, active=true
 where id='premium';
 
 notify pgrst, 'reload schema';
