@@ -111,7 +111,7 @@ declare
   v_price numeric(10,2);
 begin
   if auth.uid() is null then raise exception 'Debes iniciar sesión como administrador.'; end if;
-  if length(trim(coalesce(p_full_name,''))) < 2 or length(regexp_replace(coalesce(p_phone,''),'\\D','','g')) < 8 then
+  if length(trim(coalesce(p_full_name,''))) < 2 or length(regexp_replace(coalesce(p_phone,''),'\D','','g')) < 8 then
     raise exception 'Revisa el nombre y el teléfono del socio.';
   end if;
   select price into v_price from club_plans where id=p_plan_id and active=true;
