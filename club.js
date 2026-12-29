@@ -3,7 +3,7 @@
   const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY;
   const $=s=>document.querySelector(s);
   const login=$('#login'),panel=$('#panel'),status=$('#status'),panelStatus=$('#panel-status');
-  let db,members=[],memberships=[],uses=[],payments=[],selectedMember=null,selectedMembership=null,currentVisitId=null;
+  let db,members=[],memberships=[],uses=[],payments=[],visits=[],selectedMember=null,selectedMembership=null,currentVisitId=null;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=v=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(v));
   const date=v=>new Date(v).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
@@ -13,19 +13,20 @@
   function memberMembership(member){return memberships.filter(m=>m.member_id===member.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null;}
   async function load(){
     message(panelStatus,'Cargando socios…');
-    const [mr,ar,ur,pr]=await Promise.all([
+    const [mr,ar,ur,pr,vr]=await Promise.all([
       db.from('club_members').select('*').order('created_at',{ascending:false}),
       db.from('club_memberships').select('*,club_plans(name,price)').order('created_at',{ascending:false}),
       db.from('club_benefit_uses').select('membership_id,benefit_type,visit_id,courtesy_item,guest_name,used_at').order('used_at',{ascending:false}),
-      db.from('club_payments').select('*,club_memberships(member_id,plan_id)').order('paid_at',{ascending:false})
+      db.from('club_payments').select('*,club_memberships(member_id,plan_id)').order('paid_at',{ascending:false}),
+      db.from('club_visits').select('id,membership_id,visited_at').order('visited_at',{ascending:false})
     ]);
-    const err=mr.error||ar.error||ur.error||pr.error;
+    const err=mr.error||ar.error||ur.error||pr.error||vr.error;
     if(err){message(panelStatus,'No se pudieron cargar los datos del Club. Ejecuta primero la migración SQL. Detalle: '+err.message,'error');return;}
-    members=mr.data||[];memberships=ar.data||[];uses=ur.data||[];payments=pr.data||[];
+    members=mr.data||[];memberships=ar.data||[];uses=ur.data||[];payments=pr.data||[];visits=vr.data||[];
     $('#member-count').textContent=members.length+' socio(s)';
     renderMembers();
     message(panelStatus,'Datos del Club actualizados.','success');
-    if(selectedMember){selectedMember=members.find(x=>x.id===selectedMember.id)||null;selectedMembership=selectedMember?memberMembership(selectedMember):null;renderDetail();}
+    if(selectedMember){selectedMember=members.find(x=>x.id===selectedMember.id)||null;selectedMembership=selectedMember?memberMembership(selectedMember):null;currentVisitId=selectedMembership?(visits.find(v=>v.membership_id===selectedMembership.id&&new Date(v.visited_at).toDateString()===new Date().toDateString())?.id||null):null;renderDetail();}
   }
   function renderMembers(){
     const q=$('#search').value.trim().toLowerCase();
@@ -37,7 +38,7 @@
     $('#members').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>selectMember(b.dataset.open)));
     $('#members').querySelectorAll('[data-renew]').forEach(b=>b.addEventListener('click',()=>{const m=members.find(x=>x.id===b.dataset.renew);if(!m)return;$('#member-number').value=m.member_number;$('#full-name').value=m.full_name;$('#phone').value=m.phone;$('#ine-verified').checked=m.ine_verified;$('#member-form').scrollIntoView({behavior:'smooth',block:'center'});}));
   }
-  function selectMember(id){selectedMember=members.find(m=>m.id===id)||null;selectedMembership=selectedMember?memberMembership(selectedMember):null;currentVisitId=null;renderDetail();}
+  function selectMember(id){selectedMember=members.find(m=>m.id===id)||null;selectedMembership=selectedMember?memberMembership(selectedMember):null;currentVisitId=selectedMembership?(visits.find(v=>v.membership_id===selectedMembership.id&&new Date(v.visited_at).toDateString()===new Date().toDateString())?.id||null):null;renderDetail();}
   function limits(plan,type){
     const all=uses.filter(u=>u.membership_id===selectedMembership.id&&u.benefit_type===type);
     if(type==='member_haircut')return {used:all.length,total:2};
