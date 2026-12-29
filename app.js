@@ -334,6 +334,8 @@
       say('¡Solicitud enviada! Tu cita todavía está pendiente. Guarda tu código y consulta el estado junto con tu teléfono en la sección «Consultar cita».','success');
     }
     form.reset();
+    if(clubPhoneWrap)clubPhoneWrap.hidden=true;
+    if(clubPhoneInput)clubPhoneInput.required=false;
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
   });
