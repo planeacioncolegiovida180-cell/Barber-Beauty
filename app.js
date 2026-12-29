@@ -4,7 +4,6 @@
   const ready = cfg.SUPABASE_URL?.startsWith('https://') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('PEGA_AQUI');
   const grid = document.querySelector('#service-grid');
   const serviceSelect = document.querySelector('#service');
-  const providerSelect = document.querySelector('#provider');
   const dateInput = document.querySelector('#date');
   const timeSelect = document.querySelector('#time');
   const form = document.querySelector('#booking-form');
@@ -12,7 +11,7 @@
   const bookingCodeBox = document.querySelector('#booking-code-box');
   const bookingCodeValue = document.querySelector('#booking-code-value');
   const copyBookingCode = document.querySelector('#copy-booking-code');
-  let db, services = [], busy = [];
+  let db, services = [], busy = [], slotAssignments = {};
   const today = new Date();
   dateInput.min = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   const say = (txt, kind='') => { message.textContent = txt; message.className = `message ${kind}`; };
@@ -22,23 +21,9 @@
   const displayTime = value => new Date('2000-01-01T' + String(value).slice(0,5) + ':00').toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
 
 
-  function updateProviders() {
-    const selectedService = services.find(s => s.id === serviceSelect.value);
-    const available = selectedService
-      ? [...new Map(services.filter(s => s.provider_id === selectedService.provider_id).map(s => [s.provider_id, {id:s.provider_id,name:s.provider_name}])).values()]
-      : [...new Map(services.map(s => [s.provider_id, {id:s.provider_id,name:s.provider_name}])).values()];
-    const current = providerSelect.value;
-    providerSelect.innerHTML = '<option value="">Selecciona profesional</option>' +
-      available.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('');
-    if (selectedService && available.length === 1) {
-      providerSelect.value = available[0].id;
-      document.querySelector('#provider-help').textContent = 'Este servicio lo realiza ' + available[0].name + '.';
-    } else {
-      providerSelect.value = available.some(p => p.id === current) ? current : '';
-      document.querySelector('#provider-help').textContent = selectedService
-        ? 'Selecciona a la persona que realizará tu servicio.'
-        : 'Primero elige un servicio para mostrar al profesional correspondiente.';
-    }
+  function updateBookingHelp() {
+    const help = document.querySelector('#provider-help');
+    if (help) help.textContent = 'Barber & Beauty asignará automáticamente al profesional disponible.';
   }
 
   // Fotografías ilustrativas gratuitas de Unsplash; se enlaza la autoría en cada tarjeta.
@@ -134,7 +119,7 @@
         </div>
         <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">${money(s.price)}</span></div>
         <h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p>
-        <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>${esc(s.provider_name)}</span></div>
+        <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>Atención profesional</span></div>
         <button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button>
       </article>`;
     }).join('') || '<p class="muted">No hay servicios en esta categoría.</p>';
@@ -161,7 +146,7 @@
     }
 
     db = window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
-    const {data,error}=await db.from('services').select('id,name,description,price,duration_minutes,category,provider_id,providers(name)').eq('active',true).order('category').order('name');
+    const {data,error}=await db.from('services').select('id,name,description,price,duration_minutes,category,provider_services(provider_id,providers(id,name))').eq('active',true).order('category').order('name');
 
     if(error){
       grid.innerHTML='<p class="muted">No pudimos cargar los servicios. Revisa la configuración de Supabase.</p>';
@@ -169,10 +154,10 @@
       return;
     }
 
-    services=data.map(s=>({...s,provider_name:s.providers?.name||''}));
+    services=data.map(s=>({...s,eligible_providers:(s.provider_services||[]).filter(ps=>ps.providers).map(ps=>ps.providers)}));
     renderServices();
     serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${money(s.price)} MXN</option>`).join('');
-    updateProviders();
+    updateBookingHelp();
   }
 
   document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
@@ -186,7 +171,7 @@
     const selected = services.find(s => s.id === button.dataset.bookService);
     if (!selected) return;
     serviceSelect.value = selected.id;
-    updateProviders();
+    updateBookingHelp();
     loadTimes();
     document.querySelector('#reservar').scrollIntoView({behavior:'smooth',block:'start'});
     say('Servicio seleccionado: ' + selected.name + '. Completa la fecha y el horario para continuar.');
@@ -195,32 +180,46 @@
   async function loadTimes(){
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Consultando horarios…</option>';
-    const sid=serviceSelect.value,pid=providerSelect.value,date=dateInput.value;
+    slotAssignments = {};
+    const sid=serviceSelect.value,date=dateInput.value;
 
-    if(!sid||!pid||!date){
-      timeSelect.innerHTML='<option value="">Elige servicio, profesional y fecha</option>';
+    if(!sid||!date){
+      timeSelect.innerHTML='<option value="">Elige servicio y fecha</option>';
       return;
     }
 
     const chosen=services.find(s=>s.id===sid);
-    if(!chosen||chosen.provider_id!==pid){
-      timeSelect.innerHTML='<option value="">Ese servicio corresponde a otro profesional</option>';
+    if(!chosen){
+      timeSelect.innerHTML='<option value="">Servicio no disponible</option>';
       return;
     }
 
-    const {data,error}=await db.rpc('get_busy_slots',{p_provider_id:pid,p_date:date});
-    if(error){
-      timeSelect.innerHTML='<option value="">No se pudo consultar</option>';
-      say('No pudimos consultar los horarios. Intenta de nuevo.','error');
-      return;
-    }
-
-    busy=data||[];
     const [y,m,d]=date.split('-').map(Number);
     const weekday=new Date(y,m-1,d).getDay();
-
     if(weekday===0){
       timeSelect.innerHTML='<option value="">No abrimos los domingos</option>';
+      return;
+    }
+
+    const {data:loads,error:loadError}=await db.rpc('get_provider_daily_load',{p_service_id:sid,p_date:date});
+    if(loadError){
+      timeSelect.innerHTML='<option value="">No se pudo consultar</option>';
+      say('No pudimos consultar la disponibilidad. Intenta de nuevo.','error');
+      return;
+    }
+    const candidates=(loads||[]).map(p=>({...p,appointment_count:Number(p.appointment_count||0)}));
+    if(!candidates.length){
+      timeSelect.innerHTML='<option value="">No hay profesionales disponibles para este servicio</option>';
+      return;
+    }
+
+    const busyResults=await Promise.all(candidates.map(async p=>{
+      const {data,error}=await db.rpc('get_busy_slots',{p_provider_id:p.provider_id,p_date:date});
+      return {provider:p,busy:error?null:(data||[])};
+    }));
+    if(busyResults.some(item=>item.busy===null)){
+      timeSelect.innerHTML='<option value="">No se pudo consultar</option>';
+      say('No pudimos consultar los horarios. Intenta de nuevo.','error');
       return;
     }
 
@@ -232,8 +231,15 @@
     for(let start=16*60;start+duration<=20*60;start+=30){
       if(isToday&&start<=currentMinute)continue;
       const end=start+duration;
-      const conflict=busy.some(b=>start<mins(b.end_time.slice(0,5))&&end>mins(b.start_time.slice(0,5)));
-      if(!conflict)options.push(fmt(start));
+      const available=busyResults
+        .filter(item=>!item.busy.some(b=>start<mins(String(b.end_time).slice(0,5))&&end>mins(String(b.start_time).slice(0,5))))
+        .sort((a,b)=>a.provider.appointment_count-b.provider.appointment_count||String(a.provider.provider_name).localeCompare(String(b.provider.provider_name),'es'));
+      if(available.length){
+        const chosenProvider=available[0].provider;
+        const time=fmt(start);
+        slotAssignments[time]=chosenProvider.provider_id;
+        options.push(time);
+      }
     }
 
     timeSelect.innerHTML='<option value="">Selecciona horario</option>'+options.map(t=>`<option value="${t}">${displayTime(t)}</option>`).join('');
@@ -241,20 +247,20 @@
     timeSelect.disabled=!options.length;
   }
 
-  serviceSelect.addEventListener('change', () => { updateProviders(); loadTimes(); });
-  [providerSelect,dateInput].forEach(el=>el.addEventListener('change',loadTimes));
+  serviceSelect.addEventListener('change',loadTimes);
+  dateInput.addEventListener('change',loadTimes);
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!db)return;
     if (bookingCodeBox) bookingCodeBox.hidden = true;
 
-    const service_id=serviceSelect.value,provider_id=providerSelect.value,date=dateInput.value,start_time=timeSelect.value;
+    const service_id=serviceSelect.value,date=dateInput.value,start_time=timeSelect.value,provider_id=slotAssignments[start_time];
     const customer_name=document.querySelector('#customer-name').value.trim();
     const phone=document.querySelector('#phone').value.trim();
     const notes=document.querySelector('#notes').value.trim();
 
-    if(!service_id||!provider_id||!date||!start_time||!customer_name||!phone){
+    if(!service_id||!date||!start_time||!provider_id||!customer_name||!phone){
       say('Completa todos los campos obligatorios.','error');
       return;
     }
