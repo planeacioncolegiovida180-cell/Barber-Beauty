@@ -1,19 +1,18 @@
--- BARBER & BEAUTY | Actualización de servicios de barba
--- Usa el professional_id confirmado en la tabla services.
+-- BARBER & BEAUTY | Corrección definitiva de servicios de barba
+-- Completa ambos campos obligatorios: professional_id y provider_id.
 -- Ejecutar en Supabase SQL Editor.
 
 begin;
 
--- El paquete se llama actualmente "Corte + barba".
+-- Aclara que el paquete no incluye el ritual.
 update public.services
 set description = 'Corte de cabello + corte de barba, sin ritual.'
-where lower(trim(name)) = lower('Corte + barba')
+where lower(trim(name)) in (lower('Corte + barba'), lower('Paquete corte + barba'))
   and category = 'barber';
 
--- Agrega el ritual con el professional_id real confirmado.
--- Si ya existe, no crea un duplicado.
+-- Inserta el ritual con los dos identificadores reales de Germán.
 insert into public.services
-  (professional_id, name, description, price, duration_minutes, active, category)
+  (professional_id, name, description, price, duration_minutes, active, provider_id, category)
 select
   '609e1ba5-b080-4342-b338-71efe5bcac2c'::uuid,
   'Ritual de corte de barba',
@@ -21,6 +20,7 @@ select
   150,
   45,
   true,
+  'adee44b8-b924-4085-b8bd-0f69b752a335'::uuid,
   'barber'
 where not exists (
   select 1
@@ -29,28 +29,26 @@ where not exists (
     and category = 'barber'
 );
 
--- Asegura precio y descripción correctos si el servicio ya existía.
+-- Si ya existía, corrige todos sus datos sin crear duplicados.
 update public.services
-set description = 'Corte y arreglo de barba con limpieza, definición y acabado de ritual.',
+set professional_id = '609e1ba5-b080-4342-b338-71efe5bcac2c'::uuid,
+    provider_id = 'adee44b8-b924-4085-b8bd-0f69b752a335'::uuid,
+    description = 'Corte y arreglo de barba con limpieza, definición y acabado de ritual.',
     price = 150,
     duration_minutes = 45,
-    active = true,
-    professional_id = '609e1ba5-b080-4342-b338-71efe5bcac2c'::uuid
+    active = true
 where lower(trim(name)) = lower('Ritual de corte de barba')
   and category = 'barber';
 
--- Registra el ritual para los mismos proveedores que ya ofrecen el corte clásico.
--- La página obtiene los profesionales disponibles mediante provider_services.
+-- Habilita el servicio para Germán en el catálogo de asignación.
 insert into public.provider_services (provider_id, service_id, active)
-select ps.provider_id, ritual.id, true
-from public.provider_services ps
-join public.services base on base.id = ps.service_id
-join public.services ritual
-  on lower(trim(ritual.name)) = lower('Ritual de corte de barba')
- and ritual.category = 'barber'
-where lower(trim(base.name)) = lower('Corte clásico / escolar')
-  and base.category = 'barber'
-  and ps.active = true
+select
+  'adee44b8-b924-4085-b8bd-0f69b752a335'::uuid,
+  s.id,
+  true
+from public.services s
+where lower(trim(s.name)) = lower('Ritual de corte de barba')
+  and s.category = 'barber'
 on conflict (provider_id, service_id)
 do update set active = true;
 
