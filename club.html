@@ -18,7 +18,9 @@
     .club-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.club-actions button,.club-benefits button{border:1px solid #d8cabb;border-radius:7px;background:#faf8f4;padding:9px 12px;color:var(--ink);cursor:pointer;font:600 12px 'DM Sans'}
     .club-actions button.primary{background:#343431;color:#fff;border-color:#343431}.club-detail{margin-top:22px}.club-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.club-benefits button{text-align:left;min-height:62px}.club-benefits button:disabled{opacity:.4;cursor:not-allowed}
     .club-empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
-    .club-note{font-size:12px;line-height:1.6;color:var(--muted)}.club-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+    .club-note{font-size:12px;line-height:1.6;color:var(--muted)}
+    .club-plan-reference{display:grid;gap:10px;margin-top:18px}.club-plan-card{border:1px solid var(--line);border-radius:9px;padding:13px;background:#faf9f7}.club-plan-card h4{margin:0 0 6px}.club-plan-card ul{margin:7px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--muted)}
+    .club-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
     @media(max-width:800px){.club-grid{grid-template-columns:1fr}.club-benefits{grid-template-columns:1fr 1fr}}
     @media(max-width:440px){.club-benefits{grid-template-columns:1fr}.club-panel,.club-member{padding:17px}}
   </style>
@@ -43,6 +45,11 @@
           <label class="checkline"><input id="ine-verified" type="checkbox"> Identidad verificada presencialmente con INE</label>
           <button class="button button-dark" type="submit">Registrar pago y activar 30 días</button>
         </form>
+        <div class="club-plan-reference" aria-label="Beneficios de cada plan">
+          <article class="club-plan-card"><h4>Básico · $299 / 30 días</h4><ul><li>2 cortes para el titular, uno por visita.</li><li>2 cortesías durante el periodo.</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+          <article class="club-plan-card"><h4>Plus · $599 / 30 días</h4><ul><li>2 cortes para el titular, uno por visita.</li><li>1 corte para un invitado acompañado del titular.</li><li>1 ritual de barba y 1 mascarilla facial.</li><li>2 cortesías durante el periodo.</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+          <article class="club-plan-card"><h4>Premium · $949 / 30 días</h4><ul><li>2 cortes para el titular y 2 para invitados, uno de cada tipo por visita.</li><li>1 ritual de barba y 1 mascarilla facial por visita.</li><li>Hasta 3 cortesías por visita (máximo 6 en el periodo).</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+        </div>
       </section>
       <section>
         <div class="club-heading"><h3>Socios registrados</h3><span id="member-count" class="club-pill">0 socios</span></div>
