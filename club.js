@@ -41,11 +41,18 @@
   function selectMember(id){selectedMember=members.find(m=>m.id===id)||null;selectedMembership=selectedMember?memberMembership(selectedMember):null;currentVisitId=selectedMembership?(visits.find(v=>v.membership_id===selectedMembership.id&&new Date(v.visited_at).toDateString()===new Date().toDateString())?.id||null):null;renderDetail();}
   function limits(plan,type){
     const all=uses.filter(u=>u.membership_id===selectedMembership.id&&u.benefit_type===type);
-    if(type==='member_haircut')return {used:all.length,total:2};
-    if(type==='guest_haircut')return {used:all.length,total:plan==='plus'?1:plan==='premium'?2:0};
-    if(type==='beard_ritual'||type==='facial_mask')return {used:all.length,total:plan==='plus'?1:plan==='premium'?2:0};
-    if(type==='courtesy')return {used:plan==='premium'?uses.filter(u=>u.visit_id===currentVisitId&&u.benefit_type==='courtesy').length:all.length,total:plan==='premium'?3:2};
-    return {used:0,total:0};
+    const inVisit=uses.filter(u=>u.visit_id===currentVisitId&&u.benefit_type===type);
+    if(type==='member_haircut')return {used:all.length,total:2,blocked:inVisit.length>=1,scope:'en el periodo'};
+    if(type==='guest_haircut'){
+      if(plan==='premium')return {used:inVisit.length,total:1,blocked:inVisit.length>=1,scope:'en esta visita'};
+      return {used:all.length,total:plan==='plus'?1:0,blocked:all.length>=1,scope:'en el periodo'};
+    }
+    if(type==='beard_ritual'||type==='facial_mask'){
+      if(plan==='premium')return {used:inVisit.length,total:1,blocked:inVisit.length>=1,scope:'en esta visita'};
+      return {used:all.length,total:plan==='plus'?1:0,blocked:all.length>=1,scope:'en el periodo'};
+    }
+    if(type==='courtesy')return {used:plan==='premium'?inVisit.length:all.length,total:plan==='premium'?3:2,blocked:(plan==='premium'?inVisit.length:all.length)>=(plan==='premium'?3:2),scope:plan==='premium'?'en esta visita':'en el periodo'};
+    return {used:0,total:0,blocked:true,scope:'en el periodo'};
   }
   function renderDetail(){
     const el=$('#member-detail');
@@ -61,8 +68,8 @@
       ['courtesy','Cortesía']
     ];
     el.innerHTML='<div class="club-heading"><div><p class="eyebrow">FICHA DEL SOCIO</p><h3>'+esc(selectedMember.full_name)+'</h3><p class="club-meta">'+esc(selectedMember.member_number)+' · '+esc(selectedMember.phone)+'</p></div><span class="club-pill '+(isActive?'active':'expired')+'">'+(isActive?'Membresía activa':'Membresía no vigente')+'</span></div>'+
-      (sub?'<p class="club-meta">Plan '+esc(planName(plan))+' · '+money(sub.club_plans?.price||({basic:200,plus:270,premium:370}[plan]))+' · '+date(sub.starts_at)+' al '+date(sub.ends_at)+'</p>':'<p class="club-note">Este socio todavía no tiene una membresía.</p>')+
-      (isActive?'<div class="club-actions"><button class="primary" id="start-visit" type="button" '+(currentVisitId?'disabled':'')+'>'+(currentVisitId?'Visita iniciada':'Registrar visita del titular')+'</button></div><p class="club-note">'+(currentVisitId?'Visita abierta. Registra los beneficios utilizados en esta visita.':'Primero registra la visita para habilitar el consumo de beneficios.')+'</p><div class="club-benefits">'+benefits.map(([type,label])=>{const l=limits(plan,type);return '<button type="button" data-benefit="'+type+'" '+(!currentVisitId||l.total===0||l.used>=l.total?'disabled':'')+'>'+esc(label)+'<br><small>'+l.used+' / '+l.total+' utilizados'+(type==='courtesy'&&plan==='premium'?' en esta visita':' en el periodo')+'</small></button>';}).join('')+'</div>':'')+
+      (sub?'<p class="club-meta">Plan '+esc(planName(plan))+' · '+money(sub.club_plans?.price||({basic:299,plus:599,premium:949}[plan]))+' · '+date(sub.starts_at)+' al '+date(sub.ends_at)+'</p>':'<p class="club-note">Este socio todavía no tiene una membresía.</p>')+
+      (isActive?'<div class="club-actions"><button class="primary" id="start-visit" type="button" '+(currentVisitId?'disabled':'')+'>'+(currentVisitId?'Visita iniciada':'Registrar visita del titular')+'</button></div><p class="club-note">'+(currentVisitId?'Visita abierta. Registra los beneficios utilizados en esta visita.':'Primero registra la visita para habilitar el consumo de beneficios.')+'</p><div class="club-benefits">'+benefits.map(([type,label])=>{const l=limits(plan,type);return '<button type="button" data-benefit="'+type+'" '+(!currentVisitId||l.total===0||l.blocked||l.used>=l.total?'disabled':'')+'>'+esc(label)+'<br><small>'+l.used+' / '+l.total+' utilizados '+l.scope+'</small></button>';}).join('')+'</div>':'')+
       '<h4 style="margin-top:22px">Últimos beneficios registrados</h4>'+
       (recentUses.length?'<div class="club-meta">'+recentUses.map(u=>'<div>• '+date(u.used_at)+' — '+esc(({member_haircut:'Corte titular',guest_haircut:'Corte invitado',beard_ritual:'Barba con ritual',facial_mask:'Mascarilla',courtesy:'Cortesía'}[u.benefit_type]))+(u.guest_name?' ('+esc(u.guest_name)+')':'')+(u.courtesy_item?' ('+esc(u.courtesy_item)+')':'')+'</div>').join('')+'</div>':'<p class="club-note">Todavía no hay beneficios registrados.</p>')+
       '<h4 style="margin-top:22px">Historial de pagos</h4>'+(sub?payments.filter(p=>p.club_memberships?.member_id===selectedMember.id).map(p=>'<div class="club-meta">• '+date(p.paid_at)+' — '+money(p.amount)+' · '+esc(({cash:'Efectivo',transfer:'Transferencia',card:'Tarjeta',other:'Otro'}[p.payment_method]||p.payment_method))+' · '+esc(planName(p.club_memberships?.plan_id))+'</div>').join(''):'') ;
