@@ -19,6 +19,13 @@ create table if not exists public.services (
   active boolean not null default true
 );
 
+create table if not exists public.provider_services (
+  provider_id uuid not null references public.providers(id) on delete cascade,
+  service_id uuid not null references public.services(id) on delete cascade,
+  active boolean not null default true,
+  primary key (provider_id, service_id)
+);
+
 create table if not exists public.appointments (
   id uuid primary key default gen_random_uuid(),
   service_id uuid not null references public.services(id),
@@ -31,6 +38,7 @@ create table if not exists public.appointments (
   status text not null default 'pending' check (status in ('pending','confirmed','cancelled')),
   attendance_status text check (attendance_status in ('attended','no_show')),
   attendance_updated_at timestamptz,
+  attended_by_provider_id uuid references public.providers(id) on delete set null,
   notes text,
   created_at timestamptz not null default now(),
   check (end_time > start_time),
@@ -61,14 +69,21 @@ insert into public.services (id,provider_id,name,description,category,price,dura
 ('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000002','Retiro de material','Retiro cuidadoso de producto aplicado.','nails',60,45)
 on conflict (id) do nothing;
 
+insert into public.provider_services (provider_id,service_id)
+select provider_id,id from public.services where active=true
+on conflict (provider_id,service_id) do nothing;
+
 alter table public.providers enable row level security;
 alter table public.services enable row level security;
+alter table public.provider_services enable row level security;
 alter table public.appointments enable row level security;
 
 drop policy if exists "Public can read active providers" on public.providers;
 create policy "Public can read active providers" on public.providers for select to anon, authenticated using (active = true);
 drop policy if exists "Public can read active services" on public.services;
 create policy "Public can read active services" on public.services for select to anon, authenticated using (active = true);
+drop policy if exists "Public can read active provider services" on public.provider_services;
+create policy "Public can read active provider services" on public.provider_services for select to anon, authenticated using (active = true);
 drop policy if exists "Team can read appointments" on public.appointments;
 create policy "Team can read appointments" on public.appointments for select to authenticated using (true);
 drop policy if exists "Team can update appointments" on public.appointments;
@@ -84,6 +99,19 @@ as $$
   order by a.start_time;
 $$;
 
+create or replace function public.get_provider_daily_load(p_service_id uuid,p_date date)
+returns table(provider_id uuid,provider_name text,appointment_count bigint)
+language sql stable security definer set search_path = public
+as $
+  select p.id,p.name,count(a.id)::bigint
+  from public.provider_services ps
+  join public.providers p on p.id=ps.provider_id and p.active=true
+  left join public.appointments a on a.provider_id=p.id and a.appointment_date=p_date and a.status in ('pending','confirmed')
+  where ps.service_id=p_service_id and ps.active=true
+  group by p.id,p.name
+  order by count(a.id),p.name;
+$;
+
 create or replace function public.request_appointment(
   p_service_id uuid, p_provider_id uuid, p_date date, p_start_time time,
   p_customer_name text, p_phone text, p_notes text default null
@@ -97,7 +125,9 @@ begin
   if extract(dow from p_date) = 0 then raise exception 'No abrimos los domingos.'; end if;
   if p_start_time < time '16:00' or p_start_time >= time '20:00' then raise exception 'Horario fuera de servicio.'; end if;
   select duration_minutes into v_duration from public.services
-    where id = p_service_id and provider_id = p_provider_id and active = true;
+    where id = p_service_id and active = true
+      and exists (select 1 from public.provider_services ps where ps.service_id = p_service_id and ps.provider_id = p_provider_id and ps.active = true)
+      and exists (select 1 from public.providers p where p.id = p_provider_id and p.active = true);
   if v_duration is null then raise exception 'Servicio o profesional no válido.'; end if;
   v_end := p_start_time + make_interval(mins => v_duration);
   if (extract(epoch from p_start_time) / 60) + v_duration > 20 * 60 then raise exception 'La cita termina después del cierre.'; end if;
@@ -113,7 +143,9 @@ $$;
 
 revoke all on function public.get_busy_slots(uuid,date) from public;
 grant execute on function public.get_busy_slots(uuid,date) to anon, authenticated;
+revoke all on function public.get_provider_daily_load(uuid,date) from public;
+grant execute on function public.get_provider_daily_load(uuid,date) to anon, authenticated;
 revoke all on function public.request_appointment(uuid,uuid,date,time,text,text,text) from public;
 grant execute on function public.request_appointment(uuid,uuid,date,time,text,text,text) to anon, authenticated;
-grant select on public.providers, public.services to anon, authenticated;
+grant select on public.providers, public.services, public.provider_services to anon, authenticated;
 grant select, update on public.appointments to authenticated;
