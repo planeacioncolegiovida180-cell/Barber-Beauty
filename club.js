@@ -92,37 +92,40 @@
   login.addEventListener('submit',async e=>{e.preventDefault();const b=login.querySelector('button');b.disabled=true;message(status,'Iniciando sesión…');const {error}=await db.auth.signInWithPassword({email:$('#email').value,password:$('#password').value});b.disabled=false;if(error)message(status,'No pudimos iniciar sesión. Revisa tus datos.','error');else await openSession();});
   $('#logout').addEventListener('click',async()=>{await db.auth.signOut();login.hidden=false;panel.hidden=true;$('#logout').hidden=true;selectedMember=null;});
   function whatsappDigits(phone){
-    let digits=String(phone||'').replace(/\\D/g,'');
+    let digits=String(phone||'').replace(/\D/g,'');
     if(digits.length===10)digits='52'+digits;
     return digits;
   }
-  function showWelcomeWhatsApp(member,sub){
-    const link=$('#whatsapp-welcome');
-    if(!link||!member||!sub)return;
+  function welcomeWhatsAppUrl(member,sub){
     const plan=planName(sub.plan_id);
-    const text='¡Felicidades, '+member.full_name+'!\\n\\n¡Hoy tomaste una excelente decisión al convertirte en miembro del Club Barber & Beauty! Nos alegra tenerte con nosotros. A partir de hoy podrás disfrutar de los beneficios de tu membresía '+plan+', diseñada para que disfrutes de una experiencia de cuidado personal y atención especial.\\n\\nTus datos de socio:\\n• Código de socio: '+member.phone.replace(/\\D/g,'')+'\\n• Membresía: '+plan+'\\n• Vigencia: '+date(sub.starts_at)+' al '+date(sub.ends_at)+'\\n\\nGracias por confiar en nosotros. ¡Será un gusto atenderte!\\n\\nClub Barber & Beauty';
+    const text='¡Felicidades, '+member.full_name+'!\n\n¡Hoy tomaste una excelente decisión al convertirte en miembro del Club Barber & Beauty! Nos alegra tenerte con nosotros. A partir de hoy podrás disfrutar de los beneficios de tu membresía '+plan+', diseñada para que disfrutes de una experiencia de cuidado personal y atención especial.\n\nTus datos de socio:\n• Código de socio: '+String(member.phone||'').replace(/\D/g,'')+'\n• Membresía: '+plan+'\n• Vigencia: '+date(sub.starts_at)+' al '+date(sub.ends_at)+'\n\nGracias por confiar en nosotros. ¡Será un gusto atenderte!\n\nClub Barber & Beauty';
     const phone=whatsappDigits(member.phone);
-    if(!phone){link.hidden=true;return;}
-    link.href='https://wa.me/'+phone+'?text='+encodeURIComponent(text);
-    link.hidden=false;
-    link.textContent='Enviar bienvenida por WhatsApp a '+member.full_name;
+    return phone?'https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(text):'';
   }
   $('#member-form').addEventListener('submit',async e=>{
     e.preventDefault();
-    const b=e.currentTarget.querySelector('button[type="submit"]');
-    const welcome=$('#whatsapp-welcome');if(welcome)welcome.hidden=true;
+    const form=e.currentTarget;
+    const b=form.querySelector('button[type="submit"]');
+    // Abrir una pestaña durante el clic del usuario para evitar el bloqueo del navegador.
+    const waWindow=window.open('about:blank','_blank');
     b.disabled=true;message(panelStatus,'Registrando pago y membresía…');
-    const {data,error}=await db.rpc('club_register_membership',{p_member_number:$('#phone').value.replace(/\\D/g,''),p_full_name:$('#full-name').value.trim(),p_phone:$('#phone').value.trim(),p_ine_verified:$('#ine-verified').checked,p_plan_id:$('#plan-id').value,p_payment_method:$('#payment-method').value});
+    const {data,error}=await db.rpc('club_register_membership',{p_member_number:$('#phone').value.replace(/\D/g,''),p_full_name:$('#full-name').value.trim(),p_phone:$('#phone').value.trim(),p_ine_verified:$('#ine-verified').checked,p_plan_id:$('#plan-id').value,p_payment_method:$('#payment-method').value});
     b.disabled=false;
-    if(error){message(panelStatus,error.message,'error');return;}
-    message(panelStatus,'Membresía y pago registrados. Vigencia de 30 días activada. Ahora puedes enviar la bienvenida por WhatsApp.','success');
-    e.currentTarget.reset();$('#member-number').value='';
+    if(error){if(waWindow)waWindow.close();message(panelStatus,error.message,'error');return;}
+    message(panelStatus,'Membresía y pago registrados. WhatsApp se abrirá con la bienvenida lista para enviar.','success');
+    form.reset();$('#member-number').value='';
     await load();
     const {data:sub}=await db.from('club_memberships').select('*,club_plans(name,price)').eq('id',data).single();
     if(sub){
       const member=members.find(m=>m.id===sub.member_id);
-      if(member){selectMember(sub.member_id);showWelcomeWhatsApp(member,sub);}
-    }
+      if(member){
+        selectMember(sub.member_id);
+        const url=welcomeWhatsAppUrl(member,sub);
+        if(url&&waWindow){waWindow.location.href=url;}
+        else if(waWindow){waWindow.close();}
+        if(!url)message(panelStatus,'Membresía registrada, pero el teléfono no es válido para abrir WhatsApp.','error');
+      } else if(waWindow){waWindow.close();}
+    } else if(waWindow){waWindow.close();}
   });
   $('#search').addEventListener('input',renderMembers);
   db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){login.hidden=false;panel.hidden=true;$('#logout').hidden=true;selectedMember=null;}});
