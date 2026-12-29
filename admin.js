@@ -166,7 +166,11 @@
     cards.querySelectorAll('button[data-id]').forEach(button=>{
       button.addEventListener('click',async()=>{
         const update = button.dataset.attendance
-          ? { attendance_status: button.dataset.attendance, attendance_updated_at: new Date().toISOString() }
+          ? {
+              attendance_status: button.dataset.attendance,
+              attendance_updated_at: new Date().toISOString(),
+              ...(button.dataset.attendance === 'no_show' ? { attended_by_provider_id: null } : {})
+            }
           : { status: button.dataset.status };
         const action = button.dataset.attendance === 'attended' ? 'marcar como atendida' : button.dataset.attendance === 'no_show' ? 'marcar como no atendida' : button.dataset.status === 'confirmed' ? 'confirmar' : 'cancelar';
         if(!window.confirm('¿Deseas '+action+' esta cita?')) return;
