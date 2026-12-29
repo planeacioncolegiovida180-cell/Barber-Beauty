@@ -73,7 +73,8 @@
       '<h4 style="margin-top:22px">Últimos beneficios registrados</h4>'+
       (recentUses.length?'<div class="club-meta">'+recentUses.map(u=>'<div>• '+date(u.used_at)+' — '+esc(({member_haircut:'Corte titular',guest_haircut:'Corte invitado',beard_ritual:'Barba con ritual',facial_mask:'Mascarilla',courtesy:'Cortesía'}[u.benefit_type]))+(u.guest_name?' ('+esc(u.guest_name)+')':'')+(u.courtesy_item?' ('+esc(u.courtesy_item)+')':'')+'</div>').join('')+'</div>':'<p class="club-note">Todavía no hay beneficios registrados.</p>')+
       '<h4 style="margin-top:22px">Historial de pagos</h4>'+(sub?payments.filter(p=>p.club_memberships?.member_id===selectedMember.id).map(p=>'<div class="club-meta">• '+date(p.paid_at)+' — '+money(p.amount)+' · '+esc(({cash:'Efectivo',transfer:'Transferencia',card:'Tarjeta',other:'Otro'}[p.payment_method]||p.payment_method))+' · '+esc(planName(p.club_memberships?.plan_id))+'</div>').join(''):'') ;
-    const close=$('#close-member-detail');if(close)close.addEventListener('click',()=>{selectedMember=null;selectedMembership=null;currentVisitId=null;el.hidden=true;});\n    const start=$('#start-visit');
+    const close=$('#close-member-detail');if(close)close.addEventListener('click',()=>{selectedMember=null;selectedMembership=null;currentVisitId=null;el.hidden=true;});
+    const start=$('#start-visit');
     if(start)start.addEventListener('click',async()=>{start.disabled=true;const {data,error}=await db.rpc('club_start_visit',{p_membership_id:sub.id});if(error){message(panelStatus,error.message,'error');start.disabled=false;return;}currentVisitId=data;message(panelStatus,'Visita iniciada. Ya puedes registrar los beneficios.','success');renderDetail();});
     el.querySelectorAll('[data-benefit]').forEach(b=>b.addEventListener('click',async()=>{
       const type=b.dataset.benefit;let guest=null,courtesy=null;
