@@ -10,9 +10,9 @@ create table if not exists public.club_plans (
 );
 
 insert into public.club_plans(id,name,price) values
-('basic','Básico',299),
-('plus','Plus',599),
-('premium','Premium',949)
+('basic','Básico',269),
+('plus','Plus',549),
+('premium','Premium',899)
 on conflict (id) do update set name=excluded.name, price=excluded.price, active=true;
 
 create table if not exists public.club_members (
