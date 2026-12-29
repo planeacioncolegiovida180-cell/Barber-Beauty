@@ -117,7 +117,7 @@
       return;
     }
     cards.innerHTML=visible.map(appointment=>{
-      const service=relation(appointment.services), provider=relation(appointment.providers), attendedProvider=relation(appointment.attended_provider);
+      const service=relation(appointment.services), provider=relation(appointment.assigned_provider), attendedProvider=relation(appointment.attended_provider);
       const phone=String(appointment.phone||'').replace(/\\D/g,'');
       const whatsappMessage=[
         '¡Hola, '+(appointment.customer_name||'').trim()+'! 👋','',
@@ -187,7 +187,7 @@
     loading=true;
     showMessage(panelStatus,'Cargando todas las citas…');
     let query=db.from('appointments')
-      .select('id,service_id,provider_id,attended_by_provider_id,customer_name,phone,appointment_date,start_time,end_time,status,attendance_status,notes,created_at,services(name,price),providers(name),attended_provider:providers!appointments_attended_by_provider_id_fkey(name)')
+      .select('id,service_id,provider_id,attended_by_provider_id,customer_name,phone,appointment_date,start_time,end_time,status,attendance_status,notes,created_at,services(name,price),assigned_provider:providers!appointments_provider_id_fkey(name),attended_provider:providers!appointments_attended_by_provider_id_fkey(name)')
       .order('appointment_date',{ascending:false}).order('start_time',{ascending:true});
     if(providerFilter.value!=='all') query=query.eq('provider_id',providerFilter.value);
     if(attendedProviderFilter.value!=='all') query=query.eq('attended_by_provider_id',attendedProviderFilter.value);
