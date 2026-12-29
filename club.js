@@ -106,26 +106,24 @@
     e.preventDefault();
     const form=e.currentTarget;
     const b=form.querySelector('button[type="submit"]');
-    // Abrir una pestaña durante el clic del usuario para evitar el bloqueo del navegador.
-    const waWindow=window.open('about:blank','_blank');
     b.disabled=true;message(panelStatus,'Registrando pago y membresía…');
     const {data,error}=await db.rpc('club_register_membership',{p_member_number:$('#phone').value.replace(/\D/g,''),p_full_name:$('#full-name').value.trim(),p_phone:$('#phone').value.trim(),p_ine_verified:$('#ine-verified').checked,p_plan_id:$('#plan-id').value,p_payment_method:$('#payment-method').value});
     b.disabled=false;
-    if(error){if(waWindow)waWindow.close();message(panelStatus,error.message,'error');return;}
-    message(panelStatus,'Membresía y pago registrados. WhatsApp se abrirá con la bienvenida lista para enviar.','success');
+    if(error){message(panelStatus,error.message,'error');return;}
+    message(panelStatus,'Membresía registrada. Abriendo WhatsApp…','success');
     form.reset();$('#member-number').value='';
-    await load();
-    const {data:sub}=await db.from('club_memberships').select('*,club_plans(name,price)').eq('id',data).single();
-    if(sub){
-      const member=members.find(m=>m.id===sub.member_id);
-      if(member){
-        selectMember(sub.member_id);
-        const url=welcomeWhatsAppUrl(member,sub);
-        if(url&&waWindow){waWindow.location.href=url;}
-        else if(waWindow){waWindow.close();}
-        if(!url)message(panelStatus,'Membresía registrada, pero el teléfono no es válido para abrir WhatsApp.','error');
-      } else if(waWindow){waWindow.close();}
-    } else if(waWindow){waWindow.close();}
+    const {data:sub,error:subError}=await db.from('club_memberships').select('*,club_plans(name,price)').eq('id',data).single();
+    if(subError||!sub){message(panelStatus,'La membresía se registró, pero no se pudo recuperar para preparar la bienvenida.','error');return;}
+    let member=members.find(m=>m.id===sub.member_id);
+    if(!member){
+      const {data:found}=await db.from('club_members').select('*').eq('id',sub.member_id).single();
+      member=found||null;
+    }
+    if(!member){message(panelStatus,'La membresía se registró, pero no se encontró el teléfono del socio.','error');return;}
+    selectMember(sub.member_id);
+    const url=welcomeWhatsAppUrl(member,sub);
+    if(!url){message(panelStatus,'La membresía se registró, pero el teléfono no es válido para abrir WhatsApp.','error');return;}
+    window.location.assign(url);
   });
   $('#search').addEventListener('input',renderMembers);
   db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){login.hidden=false;panel.hidden=true;$('#logout').hidden=true;selectedMember=null;}});
