@@ -100,7 +100,7 @@
     const plan=planName(sub.plan_id);
     const text='¡Felicidades, '+member.full_name+'!\n\n¡Hoy tomaste una excelente decisión al convertirte en miembro del Club Barber & Beauty! Nos alegra tenerte con nosotros. A partir de hoy podrás disfrutar de los beneficios de tu membresía '+plan+', diseñada para que disfrutes de una experiencia de cuidado personal y atención especial.\n\nTus datos de socio:\n• Código de socio: '+String(member.phone||'').replace(/\D/g,'')+'\n• Membresía: '+plan+'\n• Vigencia: '+date(sub.starts_at)+' al '+date(sub.ends_at)+'\n\nGracias por confiar en nosotros. ¡Será un gusto atenderte!\n\nClub Barber & Beauty';
     const phone=whatsappDigits(member.phone);
-    return phone?'https://web.whatsapp.com/send?phone='+phone+'&text='+encodeURIComponent(text):'';
+    return phone?'https://api.whatsapp.com/send?'+new URLSearchParams({phone,text}).toString():'';
   }
   $('#member-form').addEventListener('submit',async e=>{
     e.preventDefault();
@@ -123,7 +123,7 @@
     selectMember(sub.member_id);
     const url=welcomeWhatsAppUrl(member,sub);
     if(!url){message(panelStatus,'La membresía se registró, pero el teléfono no es válido para abrir WhatsApp.','error');return;}
-    window.location.assign(url);
+    window.location.href=url;
   });
   $('#search').addEventListener('input',renderMembers);
   db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){login.hidden=false;panel.hidden=true;$('#logout').hidden=true;selectedMember=null;}});
