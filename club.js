@@ -3,7 +3,7 @@
   const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY;
   const $=s=>document.querySelector(s);
   const login=$('#login'),panel=$('#panel'),status=$('#status'),panelStatus=$('#panel-status');
-  let db,members=[],memberships=[],uses=[],selectedMember=null,selectedMembership=null,currentVisitId=null;
+  let db,members=[],memberships=[],uses=[],payments=[],selectedMember=null,selectedMembership=null,currentVisitId=null;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=v=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(Number(v));
   const date=v=>new Date(v).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
@@ -13,14 +13,15 @@
   function memberMembership(member){return memberships.filter(m=>m.member_id===member.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null;}
   async function load(){
     message(panelStatus,'Cargando socios…');
-    const [mr,ar,ur]=await Promise.all([
+    const [mr,ar,ur,pr]=await Promise.all([
       db.from('club_members').select('*').order('created_at',{ascending:false}),
       db.from('club_memberships').select('*,club_plans(name,price)').order('created_at',{ascending:false}),
-      db.from('club_benefit_uses').select('membership_id,benefit_type,visit_id,courtesy_item,guest_name,used_at').order('used_at',{ascending:false})
+      db.from('club_benefit_uses').select('membership_id,benefit_type,visit_id,courtesy_item,guest_name,used_at').order('used_at',{ascending:false}),
+      db.from('club_payments').select('*,club_memberships(member_id,plan_id)').order('paid_at',{ascending:false})
     ]);
-    const err=mr.error||ar.error||ur.error;
+    const err=mr.error||ar.error||ur.error||pr.error;
     if(err){message(panelStatus,'No se pudieron cargar los datos del Club. Ejecuta primero la migración SQL. Detalle: '+err.message,'error');return;}
-    members=mr.data||[];memberships=ar.data||[];uses=ur.data||[];
+    members=mr.data||[];memberships=ar.data||[];uses=ur.data||[];payments=pr.data||[];
     $('#member-count').textContent=members.length+' socio(s)';
     renderMembers();
     message(panelStatus,'Datos del Club actualizados.','success');
@@ -62,7 +63,8 @@
       (sub?'<p class="club-meta">Plan '+esc(planName(plan))+' · '+money(sub.club_plans?.price||({basic:200,plus:270,premium:370}[plan]))+' · '+date(sub.starts_at)+' al '+date(sub.ends_at)+'</p>':'<p class="club-note">Este socio todavía no tiene una membresía.</p>')+
       (isActive?'<div class="club-actions"><button class="primary" id="start-visit" type="button">Registrar visita del titular</button></div><p class="club-note">'+(currentVisitId?'Visita abierta. Registra los beneficios utilizados en esta visita.':'Primero registra la visita para habilitar el consumo de beneficios.')+'</p><div class="club-benefits">'+benefits.map(([type,label])=>{const l=limits(plan,type);return '<button type="button" data-benefit="'+type+'" '+(!currentVisitId||l.total===0||l.used>=l.total?'disabled':'')+'>'+esc(label)+'<br><small>'+l.used+' / '+l.total+' utilizados'+(type==='courtesy'&&plan==='premium'?' en esta visita':' en el periodo')+'</small></button>';}).join('')+'</div>':'')+
       '<h4 style="margin-top:22px">Últimos beneficios registrados</h4>'+
-      (recentUses.length?'<div class="club-meta">'+recentUses.map(u=>'<div>• '+date(u.used_at)+' — '+esc(({member_haircut:'Corte titular',guest_haircut:'Corte invitado',beard_ritual:'Barba con ritual',facial_mask:'Mascarilla',courtesy:'Cortesía'}[u.benefit_type]))+(u.guest_name?' ('+esc(u.guest_name)+')':'')+(u.courtesy_item?' ('+esc(u.courtesy_item)+')':'')+'</div>').join('')+'</div>':'<p class="club-note">Todavía no hay beneficios registrados.</p>');
+      (recentUses.length?'<div class="club-meta">'+recentUses.map(u=>'<div>• '+date(u.used_at)+' — '+esc(({member_haircut:'Corte titular',guest_haircut:'Corte invitado',beard_ritual:'Barba con ritual',facial_mask:'Mascarilla',courtesy:'Cortesía'}[u.benefit_type]))+(u.guest_name?' ('+esc(u.guest_name)+')':'')+(u.courtesy_item?' ('+esc(u.courtesy_item)+')':'')+'</div>').join('')+'</div>':'<p class="club-note">Todavía no hay beneficios registrados.</p>')+
+      '<h4 style="margin-top:22px">Historial de pagos</h4>'+(sub?payments.filter(p=>p.club_memberships?.member_id===selectedMember.id).map(p=>'<div class="club-meta">• '+date(p.paid_at)+' — '+money(p.amount)+' · '+esc(({cash:'Efectivo',transfer:'Transferencia',card:'Tarjeta',other:'Otro'}[p.payment_method]||p.payment_method))+' · '+esc(planName(p.club_memberships?.plan_id))+'</div>').join(''):'') ;
     const start=$('#start-visit');
     if(start)start.addEventListener('click',async()=>{start.disabled=true;const {data,error}=await db.rpc('club_start_visit',{p_membership_id:sub.id});if(error){message(panelStatus,error.message,'error');start.disabled=false;return;}currentVisitId=data;message(panelStatus,'Visita iniciada. Ya puedes registrar los beneficios.','success');renderDetail();});
     el.querySelectorAll('[data-benefit]').forEach(b=>b.addEventListener('click',async()=>{
