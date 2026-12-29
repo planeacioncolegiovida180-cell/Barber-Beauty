@@ -80,10 +80,6 @@ insert into public.services (id,provider_id,name,description,category,price,dura
 ('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000002','Retiro de material','Retiro cuidadoso de producto aplicado.','nails',60,45)
 on conflict (id) do nothing;
 
-insert into public.provider_services (provider_id,service_id)
-select provider_id,id from public.services where active=true
-on conflict (provider_id,service_id) do nothing;
-
 alter table public.provider_working_hours enable row level security;
 insert into public.provider_services (provider_id,service_id)
 select provider_id,id from public.services where active=true
