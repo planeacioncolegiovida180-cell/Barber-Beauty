@@ -267,7 +267,7 @@
     const notesBase=document.querySelector('#notes').value.trim();
     const isClubMember=document.querySelector('#is-club-member')?.checked||false;
     const clubPhone=document.querySelector('#club-member-phone')?.value.trim()||'';
-    if(isClubMember&&clubPhone.replace(/\\D/g,'').length<8){say('Escribe el número de celular con el que registraste tu membresía.','error');return;}
+    if(isClubMember&&clubPhone.replace(/\D/g,'').length<8){say('Escribe el número de celular con el que registraste tu membresía.','error');return;}
     const notes=[notesBase,isClubMember?'MIEMBRO CLUB: Sí · Teléfono registrado: '+clubPhone:''].filter(Boolean).join(' | ');
 
     if(!service_id||!date||!start_time||!provider_id||!customer_name||!phone){
