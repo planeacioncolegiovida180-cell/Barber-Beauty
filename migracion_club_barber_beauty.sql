@@ -149,6 +149,9 @@ begin
   if not exists(select 1 from club_memberships where id=p_membership_id and status='active' and now() between starts_at and ends_at) then
     raise exception 'La membresía no está vigente.';
   end if;
+  if (select count(*) from club_visits where membership_id=p_membership_id) >= 2 then
+    raise exception 'Esta membresía ya utilizó sus dos visitas del periodo.';
+  end if;
   insert into club_visits(membership_id) values(p_membership_id) returning id into v_visit_id;
   return v_visit_id;
 end;
@@ -179,12 +182,16 @@ begin
   if p_benefit_type not in ('member_haircut','guest_haircut','beard_ritual','facial_mask','courtesy') then
     raise exception 'Beneficio no válido.';
   end if;
-  if p_benefit_type='member_haircut' then v_total:=2;
+  if p_benefit_type='member_haircut' then
+    v_total:=2;
+    if exists(select 1 from club_benefit_uses where visit_id=p_visit_id and benefit_type='member_haircut') then raise exception 'Ya registraste el corte del titular en esta visita.'; end if;
   elsif p_benefit_type='guest_haircut' then
     v_total:=case when v_plan='plus' then 1 when v_plan='premium' then 2 else 0 end;
     if nullif(trim(coalesce(p_guest_name,'')),'') is null then raise exception 'Escribe el nombre del invitado.'; end if;
+    if v_plan='premium' and exists(select 1 from club_benefit_uses where visit_id=p_visit_id and benefit_type='guest_haircut') then raise exception 'Premium permite un corte para invitado por visita.'; end if;
   elsif p_benefit_type in ('beard_ritual','facial_mask') then
     v_total:=case when v_plan='plus' then 1 when v_plan='premium' then 2 else 0 end;
+    if v_plan='premium' and exists(select 1 from club_benefit_uses where visit_id=p_visit_id and benefit_type=p_benefit_type) then raise exception 'Este beneficio Premium ya fue utilizado en esta visita.'; end if;
   elsif p_benefit_type='courtesy' then
     if p_courtesy_item not in ('Agua','Café','Refresco','Snack') then raise exception 'Selecciona una cortesía válida.'; end if;
     if v_plan='premium' then
