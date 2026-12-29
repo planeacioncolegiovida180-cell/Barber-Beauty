@@ -114,6 +114,12 @@ begin
   from public.services s
   join public.provider_services ps on ps.service_id = s.id and ps.provider_id = p_provider_id and ps.active = true
   join public.providers p on p.id = p_provider_id and p.active = true
+  join public.provider_working_hours wh
+    on wh.provider_id = p.id
+   and wh.day_of_week = extract(dow from p_date)::smallint
+   and wh.active = true
+   and p_start_time >= wh.start_time
+   and p_start_time + make_interval(mins => s.duration_minutes) <= wh.end_time
   where s.id = p_service_id and s.active = true;
 
   if v_duration is null then raise exception 'Servicio o profesional no válido.'; end if;
