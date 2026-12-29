@@ -146,9 +146,8 @@ as $$
 declare v_visit_id uuid;
 begin
   if auth.uid() is null then raise exception 'Debes iniciar sesión como administrador.'; end if;
-  if not exists(select 1 from club_memberships where id=p_membership_id and status='active' and now() between starts_at and ends_at) then
-    raise exception 'La membresía no está vigente.';
-  end if;
+  perform 1 from club_memberships where id=p_membership_id and status='active' and now() between starts_at and ends_at for update;
+  if not found then raise exception 'La membresía no está vigente.'; end if;
   if (select count(*) from club_visits where membership_id=p_membership_id) >= 2 then
     raise exception 'Esta membresía ya utilizó sus dos visitas del periodo.';
   end if;
@@ -175,7 +174,8 @@ begin
   if auth.uid() is null then raise exception 'Debes iniciar sesión como administrador.'; end if;
   select m.* into v_membership
   from club_memberships m join club_visits v on v.membership_id=m.id
-  where v.id=p_visit_id and m.status='active' and now() between m.starts_at and m.ends_at;
+  where v.id=p_visit_id and m.status='active' and now() between m.starts_at and m.ends_at
+  for update of m;
   if not found then raise exception 'La visita no pertenece a una membresía vigente.'; end if;
   select plan_id into v_plan from club_memberships where id=v_membership.id;
 
