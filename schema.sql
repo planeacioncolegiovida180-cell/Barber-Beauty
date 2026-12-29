@@ -26,6 +26,17 @@ create table if not exists public.provider_services (
   primary key (provider_id, service_id)
 );
 
+create table if not exists public.provider_working_hours (
+  id uuid primary key default gen_random_uuid(),
+  provider_id uuid not null references public.providers(id) on delete cascade,
+  day_of_week smallint not null check (day_of_week between 0 and 6),
+  start_time time not null,
+  end_time time not null,
+  active boolean not null default true,
+  unique (provider_id, day_of_week),
+  check (end_time > start_time)
+);
+
 create table if not exists public.appointments (
   id uuid primary key default gen_random_uuid(),
   service_id uuid not null references public.services(id),
@@ -73,9 +84,22 @@ insert into public.provider_services (provider_id,service_id)
 select provider_id,id from public.services where active=true
 on conflict (provider_id,service_id) do nothing;
 
+alter table public.provider_working_hours enable row level security;
+insert into public.provider_services (provider_id,service_id)
+select provider_id,id from public.services where active=true
+on conflict (provider_id,service_id) do nothing;
+
+insert into public.provider_working_hours (provider_id,day_of_week,start_time,end_time)
+select p.id,d.day_of_week,time '16:00',time '20:00'
+from public.providers p
+cross join generate_series(1,6) as d(day_of_week)
+where p.active=true
+on conflict (provider_id,day_of_week) do nothing;
+
 alter table public.providers enable row level security;
 alter table public.services enable row level security;
 alter table public.provider_services enable row level security;
+alter table public.provider_working_hours enable row level security;
 alter table public.appointments enable row level security;
 
 drop policy if exists "Public can read active providers" on public.providers;
@@ -84,6 +108,8 @@ drop policy if exists "Public can read active services" on public.services;
 create policy "Public can read active services" on public.services for select to anon, authenticated using (active = true);
 drop policy if exists "Public can read active provider services" on public.provider_services;
 create policy "Public can read active provider services" on public.provider_services for select to anon, authenticated using (active = true);
+drop policy if exists "Public can read active provider schedules" on public.provider_working_hours;
+create policy "Public can read active provider schedules" on public.provider_working_hours for select to anon, authenticated using (active = true);
 drop policy if exists "Team can read appointments" on public.appointments;
 create policy "Team can read appointments" on public.appointments for select to authenticated using (true);
 drop policy if exists "Team can update appointments" on public.appointments;
@@ -100,15 +126,16 @@ as $$
 $$;
 
 create or replace function public.get_provider_daily_load(p_service_id uuid,p_date date)
-returns table(provider_id uuid,provider_name text,appointment_count bigint)
+returns table(provider_id uuid,provider_name text,appointment_count bigint,work_start time,work_end time)
 language sql stable security definer set search_path = public
 as $
-  select p.id,p.name,count(a.id)::bigint
+  select p.id,p.name,count(a.id)::bigint,wh.start_time,wh.end_time
   from public.provider_services ps
   join public.providers p on p.id=ps.provider_id and p.active=true
+  join public.provider_working_hours wh on wh.provider_id=p.id and wh.day_of_week=extract(dow from p_date)::smallint and wh.active=true
   left join public.appointments a on a.provider_id=p.id and a.appointment_date=p_date and a.status in ('pending','confirmed')
   where ps.service_id=p_service_id and ps.active=true
-  group by p.id,p.name
+  group by p.id,p.name,wh.start_time,wh.end_time
   order by count(a.id),p.name;
 $;
 
@@ -147,5 +174,5 @@ revoke all on function public.get_provider_daily_load(uuid,date) from public;
 grant execute on function public.get_provider_daily_load(uuid,date) to anon, authenticated;
 revoke all on function public.request_appointment(uuid,uuid,date,time,text,text,text) from public;
 grant execute on function public.request_appointment(uuid,uuid,date,time,text,text,text) to anon, authenticated;
-grant select on public.providers, public.services, public.provider_services to anon, authenticated;
+grant select on public.providers, public.services, public.provider_services, public.provider_working_hours to anon, authenticated;
 grant select, update on public.appointments to authenticated;
