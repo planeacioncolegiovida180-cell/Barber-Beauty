@@ -32,12 +32,13 @@
     <div id="panel-status" class="message" role="status"></div>
     <div class="club-grid">
       <section class="club-panel">
-        <h3>Registrar membresía</h3><p class="club-note">Para renovar, escribe el número de socio existente. La nueva vigencia comienza al registrar el pago y dura 30 días.</p>
+        <h3>Registrar membresía</h3><p class="club-note">Para renovar, escribe el número de socio existente. La nueva vigencia comienza al registrar el pago y dura 30 días. Verifica que los invitados estén presentes con el titular y registra cada beneficio en la visita correspondiente.</p>
         <form id="member-form" class="club-form">
           <label>Número de socio (déjalo vacío si es nuevo)<input id="member-number" placeholder="Ej. BB-000125"></label>
           <label>Nombre completo<input id="full-name" required minlength="2" autocomplete="name"></label>
           <label>Teléfono<input id="phone" required inputmode="tel" autocomplete="tel"></label>
-          <label>Plan<select id="plan-id" required><option value="basic">Básico — $200</option><option value="plus">Plus — $270</option><option value="premium">Premium — $370</option></select></label>
+          <label>Plan<select id="plan-id" required><option value="basic">Básico — $299</option><option value="plus">Plus — $599</option><option value="premium">Premium — $949</option></select></label>
+          <div class="club-note"><strong>Condiciones de uso:</strong> cada plan dura 30 días desde el pago. Los dos cortes del titular se utilizan en dos visitas diferentes. El corte incluido cubre hasta $150; si el socio elige Fade ($180), paga $30 adicionales. Los invitados deben acudir acompañados del titular. Las cortesías son únicamente agua, café, refresco o snack disponible. Los beneficios no se acumulan ni se transfieren a otro periodo; una visita no puede dividirse para multiplicar beneficios.</div>
           <label>Método de pago<select id="payment-method" required><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="card">Tarjeta</option><option value="other">Otro</option></select></label>
           <label class="checkline"><input id="ine-verified" type="checkbox"> Identidad verificada presencialmente con INE</label>
           <button class="button button-dark" type="submit">Registrar pago y activar 30 días</button>
