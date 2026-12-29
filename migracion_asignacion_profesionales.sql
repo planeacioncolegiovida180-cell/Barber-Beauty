@@ -16,6 +16,31 @@ from public.services s
 where s.active = true
 on conflict (provider_id, service_id) do nothing;
 
+create table if not exists public.provider_working_hours (
+  id uuid primary key default gen_random_uuid(),
+  provider_id uuid not null references public.providers(id) on delete cascade,
+  day_of_week smallint not null check (day_of_week between 0 and 6),
+  start_time time not null,
+  end_time time not null,
+  active boolean not null default true,
+  unique (provider_id, day_of_week),
+  check (end_time > start_time)
+);
+
+insert into public.provider_working_hours (provider_id,day_of_week,start_time,end_time)
+select p.id,d.day_of_week,time '16:00',time '20:00'
+from public.providers p
+cross join generate_series(1,6) as d(day_of_week)
+where p.active=true
+on conflict (provider_id,day_of_week) do nothing;
+
+alter table public.provider_working_hours enable row level security;
+drop policy if exists "Public can read active provider schedules" on public.provider_working_hours;
+create policy "Public can read active provider schedules"
+  on public.provider_working_hours for select to anon, authenticated
+  using (active = true);
+grant select on public.provider_working_hours to anon, authenticated;
+
 alter table public.appointments
   add column if not exists attended_by_provider_id uuid
     references public.providers(id) on delete set null;
@@ -39,7 +64,9 @@ create or replace function public.get_provider_daily_load(
 returns table (
   provider_id uuid,
   provider_name text,
-  appointment_count bigint
+  appointment_count bigint,
+  work_start time,
+  work_end time
 )
 language sql
 stable
@@ -49,16 +76,19 @@ as $$
   select
     p.id,
     p.name,
-    count(a.id)::bigint
+    count(a.id)::bigint,
+    wh.start_time,
+    wh.end_time
   from public.provider_services ps
   join public.providers p on p.id = ps.provider_id and p.active = true
+  join public.provider_working_hours wh on wh.provider_id = p.id and wh.day_of_week = extract(dow from p_date)::smallint and wh.active = true
   left join public.appointments a
     on a.provider_id = p.id
    and a.appointment_date = p_date
    and a.status in ('pending','confirmed')
   where ps.service_id = p_service_id
     and ps.active = true
-  group by p.id, p.name
+  group by p.id, p.name, wh.start_time, wh.end_time
   order by count(a.id), p.name;
 $$;
 
