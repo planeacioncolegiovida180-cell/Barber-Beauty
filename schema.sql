@@ -152,7 +152,15 @@ begin
   select duration_minutes into v_duration from public.services
     where id = p_service_id and active = true
       and exists (select 1 from public.provider_services ps where ps.service_id = p_service_id and ps.provider_id = p_provider_id and ps.active = true)
-      and exists (select 1 from public.providers p where p.id = p_provider_id and p.active = true);
+      and exists (select 1 from public.providers p where p.id = p_provider_id and p.active = true)
+      and exists (
+        select 1 from public.provider_working_hours wh
+        where wh.provider_id = p_provider_id
+          and wh.day_of_week = extract(dow from p_date)::smallint
+          and wh.active = true
+          and p_start_time >= wh.start_time
+          and p_start_time + make_interval(mins => s.duration_minutes) <= wh.end_time
+      );
   if v_duration is null then raise exception 'Servicio o profesional no válido.'; end if;
   v_end := p_start_time + make_interval(mins => v_duration);
   if (extract(epoch from p_start_time) / 60) + v_duration > 20 * 60 then raise exception 'La cita termina después del cierre.'; end if;
