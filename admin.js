@@ -5,8 +5,9 @@
   const login = $('#login'), panel = $('#panel'), cards = $('#appointments');
   const status = $('#status'), panelStatus = $('#panel-status');
   const providerFilter = $('#provider-filter');
+  const attendedProviderFilter = $('#attended-provider-filter');
   const monthFilter = $('#month-filter');
-  let db, providersLoaded = false, loading = false, allAppointments = [], statusFilter = 'all';
+  let db, providersLoaded = false, loading = false, allAppointments = [], statusFilter = 'all', providers = [];
   let selectedMonth;
   let attendanceFilter = 'all';
 
@@ -64,11 +65,14 @@
       showMessage(panelStatus, 'No se pudo cargar la lista de profesionales: ' + error.message, 'error');
       return;
     }
-    (data || []).forEach(provider => {
-      const option = document.createElement('option');
-      option.value = provider.id;
-      option.textContent = provider.name;
-      providerFilter.appendChild(option);
+    providers = data || [];
+    providers.forEach(provider => {
+      [providerFilter, attendedProviderFilter].forEach(select => {
+        const option = document.createElement('option');
+        option.value = provider.id;
+        option.textContent = provider.name;
+        select.appendChild(option);
+      });
     });
     providersLoaded = true;
   }
@@ -113,7 +117,7 @@
       return;
     }
     cards.innerHTML=visible.map(appointment=>{
-      const service=relation(appointment.services), provider=relation(appointment.providers);
+      const service=relation(appointment.services), provider=relation(appointment.providers), attendedProvider=relation(appointment.attended_provider);
       const phone=String(appointment.phone||'').replace(/\\D/g,'');
       const whatsappMessage=[
         '¡Hola, '+(appointment.customer_name||'').trim()+'! 👋','',
@@ -130,15 +134,35 @@
       if(appointment.status==='pending') actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-status="confirmed">Confirmar cita</button>');
       if(appointment.status==='confirmed') {
         actions.push('<span class="status-pill attendance-'+(appointment.attendance_status || 'unmarked')+'">'+esc(attendanceLabel(appointment.attendance_status))+'</span>');
+        actions.push('<label class="attended-provider-field">¿Quién atendió? <select data-attended-by="'+esc(appointment.id)+'"><option value="">Seleccionar profesional</option>'+providers.map(p=>'<option value="'+esc(p.id)+'" '+(appointment.attended_by_provider_id===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>');
         actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-attendance="attended">'+(appointment.attendance_status==='attended'?'✓ Atendida':'Marcar atendida')+'</button>');
         actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-attendance="no_show">'+(appointment.attendance_status==='no_show'?'✓ No atendida':'Marcar no atendida')+'</button>');
       }
       if(appointment.status!=='cancelled') actions.push('<button class="filter" type="button" data-id="'+esc(appointment.id)+'" data-status="cancelled">Cancelar cita</button>');
       return '<article class="appointment-card"><div class="service-top"><span class="status-pill '+statusClass+'">'+esc(statusLabel(appointment.status))+'</span><span class="service-price">'+(service?.price!=null?esc(money(service.price))+' MXN':'')+'</span></div>'+
         '<div class="appointment-time">'+esc(prettyDate(appointment.appointment_date))+' · '+esc(displayTime(appointment.start_time))+' – '+esc(displayTime(appointment.end_time))+'</div>'+
-        '<h4>'+esc(appointment.customer_name)+'</h4><p>'+esc(service?.name||'Servicio')+' · '+esc(provider?.name||'Profesional')+'<br>Teléfono: '+esc(appointment.phone)+(appointment.notes?'<br>Notas: '+esc(appointment.notes):'')+'</p>'+
+        '<h4>'+esc(appointment.customer_name)+'</h4><p>'+esc(service?.name||'Servicio')+'<br>Profesional asignado: '+esc(provider?.name||'Sin asignar')+(attendedProvider?'<br>Atendió: '+esc(attendedProvider.name):'')+'<br>Teléfono: '+esc(appointment.phone)+(appointment.notes?'<br>Notas: '+esc(appointment.notes):'')+'</p>'+
         '<div class="appointment-actions">'+(whatsapp?'<a class="filter" href="'+esc(whatsapp)+'" target="_blank" rel="noopener">Abrir WhatsApp</a>':'')+actions.join('')+'</div></article>';
     }).join('');
+    cards.querySelectorAll('select[data-attended-by]').forEach(select=>{
+      select.addEventListener('change',async()=>{
+        const providerId=select.value||null;
+        select.disabled=true;
+        const update={
+          attended_by_provider_id:providerId,
+          attendance_status:providerId?'attended':null,
+          attendance_updated_at:new Date().toISOString()
+        };
+        const {error}=await db.from('appointments').update(update).eq('id',select.dataset.attendedBy);
+        if(error){
+          showMessage(panelStatus,'No se pudo guardar quién atendió la cita: '+error.message,'error');
+          select.disabled=false;
+          return;
+        }
+        showMessage(panelStatus,'Profesional que atendió guardado correctamente.','success');
+        await refresh();
+      });
+    });
     cards.querySelectorAll('button[data-id]').forEach(button=>{
       button.addEventListener('click',async()=>{
         const update = button.dataset.attendance
@@ -159,9 +183,10 @@
     loading=true;
     showMessage(panelStatus,'Cargando todas las citas…');
     let query=db.from('appointments')
-      .select('id,service_id,provider_id,customer_name,phone,appointment_date,start_time,end_time,status,attendance_status,notes,created_at,services(name,price),providers(name)')
+      .select('id,service_id,provider_id,attended_by_provider_id,customer_name,phone,appointment_date,start_time,end_time,status,attendance_status,notes,created_at,services(name,price),providers(name),attended_provider:providers!appointments_attended_by_provider_id_fkey(name)')
       .order('appointment_date',{ascending:false}).order('start_time',{ascending:true});
     if(providerFilter.value!=='all') query=query.eq('provider_id',providerFilter.value);
+    if(attendedProviderFilter.value!=='all') query=query.eq('attended_by_provider_id',attendedProviderFilter.value);
     const {data,error}=await query;
     loading=false;
     if(error){showMessage(panelStatus,'No se pudieron cargar las citas: '+error.message,'error');cards.innerHTML='';return;}
@@ -217,6 +242,7 @@
   });
   $('#refresh').addEventListener('click',refresh);
   providerFilter.addEventListener('change',refresh);
+  attendedProviderFilter.addEventListener('change',refresh);
   monthFilter.addEventListener('change',()=>{
     selectedMonth=monthFilter.value;
     renderAppointments(allAppointments);
