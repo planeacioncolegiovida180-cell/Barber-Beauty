@@ -129,6 +129,10 @@ begin
     returning id into v_member_id;
   end if;
 
+  -- Al renovar o cambiar de plan, la membresía anterior deja de estar vigente.
+  update club_memberships set status='expired'
+  where member_id=v_member_id and status='active';
+
   insert into club_memberships(member_id,plan_id,starts_at,ends_at,status)
   values(v_member_id,p_plan_id,now(),now()+interval '30 days','active')
   returning id into v_membership_id;
