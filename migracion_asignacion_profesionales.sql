@@ -57,6 +57,8 @@ create policy "Public can read active provider services"
 grant select on public.provider_services to anon, authenticated;
 
 -- Reparte la carga entre los profesionales habilitados para el servicio.
+drop function if exists public.get_provider_daily_load(uuid,date);
+
 create or replace function public.get_provider_daily_load(
   p_service_id uuid,
   p_date date
