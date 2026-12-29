@@ -121,6 +121,8 @@ as $$
   order by a.start_time;
 $$;
 
+drop function if exists public.get_provider_daily_load(uuid,date);
+
 create or replace function public.get_provider_daily_load(p_service_id uuid,p_date date)
 returns table(provider_id uuid,provider_name text,appointment_count bigint,work_start time,work_end time)
 language sql stable security definer set search_path = public
