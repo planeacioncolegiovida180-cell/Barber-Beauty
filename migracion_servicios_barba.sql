@@ -39,6 +39,21 @@ set description = 'Corte y arreglo de barba con limpieza, definición y acabado 
 where lower(trim(name)) = lower('Ritual de corte de barba')
   and category = 'barber';
 
+-- Registra el ritual para los mismos proveedores que ya ofrecen el corte clásico.
+-- La página obtiene los profesionales disponibles mediante provider_services.
+insert into public.provider_services (provider_id, service_id, active)
+select ps.provider_id, ritual.id, true
+from public.provider_services ps
+join public.services base on base.id = ps.service_id
+join public.services ritual
+  on lower(trim(ritual.name)) = lower('Ritual de corte de barba')
+ and ritual.category = 'barber'
+where lower(trim(base.name)) = lower('Corte clásico / escolar')
+  and base.category = 'barber'
+  and ps.active = true
+on conflict (provider_id, service_id)
+do update set active = true;
+
 notify pgrst, 'reload schema';
 
 commit;
