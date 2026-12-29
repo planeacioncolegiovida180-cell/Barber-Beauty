@@ -67,18 +67,18 @@ insert into public.providers (id,name) values
 on conflict (id) do nothing;
 
 insert into public.services (id,provider_id,name,description,category,price,duration_minutes) values
-('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Corte clásico / escolar','Un corte limpio y práctico, adaptado a tu estilo.','barber',120,60),
-('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Corte moderno Fade','Degradado definido y acabado detallado.','barber',150,60),
-('20000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','Arreglo y perfilado de barba','Limpieza de contornos y definición de barba.','barber',90,45),
-('20000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001','Paquete corte + barba','Corte de cabello + corte de barba, sin ritual.','barber',200,90),
-('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000001','Ritual de corte de barba','Corte y arreglo de barba con limpieza, definición y acabado de ritual.','barber',150,45),
-('20000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001','Perfilado de ceja','Limpieza y definición de ceja.','barber',40,15),
-('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','Mascarilla facial','Un extra de cuidado y frescura para el rostro.','barber',40,20),
-('20000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000002','Gelish / semipermanente','Color uniforme y brillo duradero.','nails',140,90),
-('20000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000002','Rubber / nivelación','Refuerzo y nivelación para una superficie uniforme.','nails',180,120),
-('20000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000002','Soft Gel (Gel X)','Extensión de uñas con sistema Soft Gel.','nails',240,120),
-('20000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000002','Acrílicas básicas','Aplicación de uñas acrílicas en diseño sencillo.','nails',250,150),
-('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000002','Retiro de material','Retiro cuidadoso de producto aplicado.','nails',60,45)
+('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Corte clásico / escolar','Un corte limpio y práctico, adaptado a tu estilo.','barber',150,60),
+('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','Corte moderno Fade','Degradado definido y acabado detallado.','barber',180,60),
+('20000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','Arreglo y perfilado de barba','Limpieza de contornos y definición de barba.','barber',110,45),
+('20000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001','Paquete corte + barba','Corte de cabello + corte de barba, sin ritual.','barber',230,90),
+('20000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000001','Ritual de corte de barba','Corte y arreglo de barba con limpieza, definición y acabado de ritual.','barber',180,45),
+('20000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001','Perfilado de ceja','Limpieza y definición de ceja.','barber',50,15),
+('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','Mascarilla facial','Un extra de cuidado y frescura para el rostro.','barber',60,20),
+('20000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000002','Gelish / semipermanente','Color uniforme y brillo duradero.','nails',160,90),
+('20000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000002','Rubber / nivelación','Refuerzo y nivelación para una superficie uniforme.','nails',220,120),
+('20000000-0000-4000-8000-000000000009','10000000-0000-4000-8000-000000000002','Soft Gel (Gel X)','Extensión de uñas con sistema Soft Gel.','nails',280,120),
+('20000000-0000-4000-8000-000000000010','10000000-0000-4000-8000-000000000002','Acrílicas básicas','Aplicación de uñas acrílicas en diseño sencillo.','nails',280,150),
+('20000000-0000-4000-8000-000000000011','10000000-0000-4000-8000-000000000002','Retiro de material','Retiro cuidadoso de producto aplicado.','nails',80,45)
 on conflict (id) do nothing;
 
 alter table public.provider_working_hours enable row level security;
