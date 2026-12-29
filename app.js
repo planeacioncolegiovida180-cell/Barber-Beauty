@@ -248,7 +248,7 @@
     timeSelect.disabled=!options.length;
   }
 
-  serviceSelect.addEventListener('change',loadTimes);
+  const clubCheck=document.querySelector('#is-club-member');\n  const clubPhoneWrap=document.querySelector('#club-member-phone-wrap');\n  const clubPhoneInput=document.querySelector('#club-member-phone');\n  if(clubCheck&&clubPhoneWrap){clubCheck.addEventListener('change',()=>{clubPhoneWrap.hidden=!clubCheck.checked;if(clubPhoneInput)clubPhoneInput.required=clubCheck.checked;});}\n\n  serviceSelect.addEventListener('change',loadTimes);
   dateInput.addEventListener('change',loadTimes);
 
   form.addEventListener('submit',async e=>{
@@ -259,7 +259,7 @@
     const service_id=serviceSelect.value,date=dateInput.value,start_time=timeSelect.value,provider_id=slotAssignments[start_time];
     const customer_name=document.querySelector('#customer-name').value.trim();
     const phone=document.querySelector('#phone').value.trim();
-    const notes=document.querySelector('#notes').value.trim();
+    const notesBase=document.querySelector('#notes').value.trim();\n    const isClubMember=document.querySelector('#is-club-member')?.checked||false;\n    const clubPhone=document.querySelector('#club-member-phone')?.value.trim()||'';\n    if(isClubMember&&clubPhone.replace(/\\D/g,'').length<8){say('Escribe el número de celular con el que registraste tu membresía.','error');return;}\n    const notes=[notesBase,isClubMember?'MIEMBRO CLUB: Sí · Teléfono registrado: '+clubPhone:''].filter(Boolean).join(' | ');
 
     if(!service_id||!date||!start_time||!provider_id||!customer_name||!phone){
       say('Completa todos los campos obligatorios.','error');
