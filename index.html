@@ -135,6 +135,13 @@ footer>a[href^="tel:"],footer>a[href*="wa.me"]{
   .booking-contact-actions .button{width:100%;min-height:56px}
 }
 </style>
+
+<style>
+/* BB22: explicar la asignación interna sin exponer la selección del profesional */
+.automatic-assignment-note{display:grid;gap:5px;padding:13px 15px;margin:0 0 4px;border:1px solid #d8c9ad;border-radius:8px;background:#f4f0e8;color:#34312c}
+.automatic-assignment-note strong{font-size:13px;letter-spacing:.02em}
+.automatic-assignment-note small{font-size:12px;line-height:1.5;color:#625e56}
+</style>
 </head>
 <body>
 <header class="topbar"><a class="brand-logo" href="#inicio" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty — Barber y Nails"></a><nav class="site-nav" aria-label="Navegación principal"><a class="top-link" href="#ubicacion">Ubicación</a><a class="top-link" href="consulta.html">Consultar cita</a><a class="top-link" href="#reservar">Reservar cita</a></nav></header>
@@ -149,9 +156,9 @@ footer>a[href^="tel:"],footer>a[href*="wa.me"]{
     <form id="booking-form" class="booking-form">
       <div class="form-title"><span>01</span><div><h3>Solicita tu cita</h3><p>Completa tus datos para consultar horarios.</p></div></div>
       <label>Servicio<select id="service" required><option value="">Selecciona un servicio</option></select></label>
-      <label>Profesional<select id="provider" required><option value="">Primero elige un servicio</option></select><small id="provider-help" class="field-help">Primero elige un servicio para mostrar al profesional correspondiente.</small></label>
+      <div class="automatic-assignment-note"><strong>Asignación automática</strong><small id="provider-help" class="field-help">Barber & Beauty asignará automáticamente al profesional disponible.</small></div>
       <div class="form-row"><label>Fecha<input id="date" type="date" required></label><label>Horario<select id="time" required disabled><option value="">Primero elige servicio y fecha</option></select></label></div>
-      <p class="availability-help"><strong>¿Cómo consultar los horarios?</strong> Elige primero el servicio y el profesional. Después selecciona una fecha; los horarios disponibles aparecerán automáticamente en el campo Horario. Si no aparece ninguno, prueba con otra fecha.</p>
+      <p class="availability-help"><strong>¿Cómo consultar los horarios?</strong> Elige el servicio y la fecha; los horarios disponibles aparecerán automáticamente en el campo Horario. Si no aparece ninguno, prueba con otra fecha.</p>
       <label>Tu nombre<input id="customer-name" type="text" maxlength="90" placeholder="Nombre y apellido" required></label>
       <label>WhatsApp<input id="phone" type="tel" maxlength="20" placeholder="10 dígitos" required></label>
       <label>Nota (opcional)<textarea id="notes" rows="3" maxlength="400" placeholder="¿Hay algo que debamos saber? (opcional)"></textarea></label>
