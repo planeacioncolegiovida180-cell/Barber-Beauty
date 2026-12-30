@@ -19,7 +19,7 @@ create or replace function public.request_appointment(
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_duration integer;
@@ -36,7 +36,6 @@ begin
       select 1
       from public.club_members cm
       where right(regexp_replace(coalesce(cm.phone,''),'[^0-9]','','g'),10)=v_club_phone
-         or right(regexp_replace(coalesce(cm.member_number,''),'[^0-9]','','g'),10)=v_club_phone
     ) then
       raise exception 'CLUB_MEMBER_NOT_FOUND';
     end if;
