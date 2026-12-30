@@ -98,7 +98,7 @@
   }
   function welcomeWhatsAppUrl(member,sub){
     const plan=planName(sub.plan_id);
-    const text='¡Felicidades, '+member.full_name+'!\n\n¡Hoy tomaste una excelente decisión al convertirte en miembro del Club Barber & Beauty! Nos alegra tenerte con nosotros. A partir de hoy podrás disfrutar de los beneficios de tu membresía '+plan+', diseñada para que disfrutes de una experiencia de cuidado personal y atención especial.\n\nTus datos de socio:\n• Código de socio: '+String(member.phone||'').replace(/\D/g,'')+'\n• Membresía: '+plan+'\n• Vigencia: '+date(sub.starts_at)+' al '+date(sub.ends_at)+'\n\nGracias por confiar en nosotros. ¡Será un gusto atenderte!\n\nClub Barber & Beauty';
+    const text='¡Felicidades, '+member.full_name+'!\n\n¡Hoy tomaste una excelente decisión al convertirte en miembro del Club Barber & Beauty! Nos alegra tenerte con nosotros. A partir de hoy podrás disfrutar de los beneficios de tu membresía '+plan+', diseñada para que disfrutes de una experiencia de cuidado personal y atención especial.\n\nTus datos de socio:\n• Código privado de consulta: '+String(member.public_lookup_code||'')+'\nGuarda este código; lo necesitarás junto con tu celular para consultar tu membresía.\n• Membresía: '+plan+'\n• Vigencia: '+date(sub.starts_at)+' al '+date(sub.ends_at)+'\n\nGracias por confiar en nosotros. ¡Será un gusto atenderte!\n\nClub Barber & Beauty';
     const phone=whatsappDigits(member.phone);
     return phone?'https://api.whatsapp.com/send?'+new URLSearchParams({phone,text}).toString():'';
   }
