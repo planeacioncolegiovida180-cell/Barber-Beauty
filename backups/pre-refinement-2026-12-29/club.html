@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Club Barber & Beauty | Administración</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="club.js?v=20261229-4"></script>
+  <style>
+    /* Mejor contraste para el contador de socios registrados */
+    #member-count{color:#29252b!important;font-weight:800!important;opacity:1!important}
+    /* Texto negro y legible en el módulo de registro de membresías */
+    .club-grid > .club-panel:first-child,
+    .club-grid > .club-panel:first-child h3,
+    .club-grid > .club-panel:first-child .club-note,
+    .club-grid > .club-panel:first-child .club-form label,
+    .club-grid > .club-panel:first-child .club-form .checkline,
+    .club-grid > .club-panel:first-child .club-form .club-note,
+    .club-grid > .club-panel:first-child .club-plan-card,
+    .club-grid > .club-panel:first-child .club-plan-card h4,
+    .club-grid > .club-panel:first-child .club-plan-card li {
+      color:#000000!important;
+      opacity:1!important;
+    }
+    .club-grid > .club-panel:first-child .club-form input,
+    .club-grid > .club-panel:first-child .club-form select {
+      color:#000000!important;
+    }
+    /* Texto negro en las fichas de socios; se conserva intacto el botón Abrir ficha */
+    .club-member h4,
+    .club-member .club-meta,
+    .club-member .club-pill,
+    .club-member .club-actions button:not(.primary) {
+      color:#000000!important;
+      opacity:1!important;
+    }
+    /* Mejor contraste dentro de la ficha abierta, conservando estados verdes */
+    .club-detail h3,
+    .club-detail h4,
+    .club-detail p,
+    .club-detail .club-meta,
+    .club-detail .club-note,
+    .club-detail .club-benefits button,
+    .club-detail .club-benefits button small {
+      color:#29252b!important;
+      opacity:1!important;
+    }
+    .club-member .club-pill.active,
+    .club-detail .club-pill.active {
+      color:#205b35!important;
+      background:#e1eee4!important;
+    }
+    .club-wrap{max-width:1180px;margin:auto}.club-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
+    .club-panel,.club-member{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+    .club-form label{display:grid;gap:7px;margin:0 0 14px;font-size:13px;font-weight:600}
+    .club-form input,.club-form select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:14px 'DM Sans'}
+    .club-form .checkline{display:flex;align-items:center;gap:9px;font-weight:400}.club-form .checkline input{width:18px;min-height:18px}
+    .club-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.club-toolbar input{flex:1;min-width:200px;padding:11px;border:1px solid var(--line);border-radius:7px}
+    .club-list{display:grid;gap:12px}.club-member-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.club-member h4{margin:0 0 5px}.club-meta{font-size:13px;color:var(--muted);line-height:1.7}
+    .club-pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee8df;font-size:11px;font-weight:700}.club-pill.active{background:#e1eee4;color:#28613d}.club-pill.expired{background:#f5e5e2;color:#8c3e32}
+    .club-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.club-actions button,.club-benefits button{border:1px solid #d8cabb;border-radius:7px;background:#faf8f4;padding:9px 12px;color:var(--ink);cursor:pointer;font:600 12px 'DM Sans'}
+    .club-actions button.primary{background:#343431;color:#fff;border-color:#343431}.club-detail{margin-top:22px}.club-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.club-benefits button{text-align:left;min-height:62px}.club-benefits button:disabled{opacity:.4;cursor:not-allowed}
+    .club-empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+    .club-note{font-size:12px;line-height:1.6;color:var(--muted)}
+    .club-plan-reference{display:grid;gap:10px;margin-top:18px}.club-plan-card{border:1px solid var(--line);border-radius:9px;padding:13px;background:#faf9f7}.club-plan-card h4{margin:0 0 6px}.club-plan-card ul{margin:7px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--muted)}
+    .club-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+    .club-detail{margin:0 0 16px;padding:18px;border:2px solid #b59668;box-shadow:0 8px 24px #292a2810;scroll-margin-top:18px}.club-detail[hidden]{display:none}.club-detail-close{background:#343431!important;color:#fff!important;border:1px solid #343431!important;border-radius:7px;padding:9px 12px;cursor:pointer;font:600 12px 'DM Sans'!important}.club-detail-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+    @media(max-width:800px){.club-grid{grid-template-columns:1fr}.club-benefits{grid-template-columns:1fr 1fr}}
+    @media(max-width:440px){.club-benefits{grid-template-columns:1fr}.club-panel,.club-member{padding:17px}}
+  </style>
+</head>
+<body>
+<header class="topbar"><a class="brand-logo" href="index.html"><img src="assets/barber-beauty-logo.png" alt="Barber & Beauty"></a><nav class="site-nav"><a class="top-link" href="admin.html">Agenda</a><a class="top-link" href="index.html">Ver sitio</a></nav></header>
+<main class="section club-wrap">
+  <p class="eyebrow">FIDELIZACIÓN DE CLIENTES</p><div class="club-heading"><div><h2>Club Barber & Beauty</h2><p class="muted">Administración de socios, pagos y beneficios de barbería.</p></div><button id="logout" class="button button-dark" type="button" hidden>Cerrar sesión</button></div>
+  <form id="login" class="booking-form admin-login"><label>Correo<input id="email" type="email" required autocomplete="username"></label><label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label><button class="button button-dark" type="submit">Entrar</button><div id="status" class="message" role="status"></div></form>
+  <section id="panel" hidden>
+    <div id="panel-status" class="message" role="status"></div>
+    <div class="club-grid">
+      <section class="club-panel">
+        <h3>Registrar membresía</h3><p class="club-note">Para renovar, escribe el número de socio existente. La nueva vigencia comienza al registrar el pago y dura 30 días. Verifica que los invitados estén presentes con el titular y registra cada beneficio en la visita correspondiente.</p>
+        <form id="member-form" class="club-form">
+          <input id="member-number" type="hidden">
+          <label>Nombre completo<input id="full-name" required minlength="2" autocomplete="name"></label>
+          <label>Número de celular (será el código del socio)<input id="phone" required inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></label>
+          <label>Plan<select id="plan-id" required><option value="basic">Básico — $269</option><option value="plus">Plus — $549</option><option value="premium">Premium — $899</option></select></label>
+          <div class="club-note"><strong>Condiciones de uso:</strong> cada plan dura 30 días desde el pago. Los dos cortes del titular se utilizan en dos visitas diferentes. El corte incluido cubre hasta $150; si el socio elige Fade ($180), paga $30 adicionales. Los invitados deben acudir acompañados del titular. Las cortesías son únicamente agua, café, refresco o snack disponible. Los beneficios no se acumulan ni se transfieren a otro periodo; una visita no puede dividirse para multiplicar beneficios.</div>
+          <label>Método de pago<select id="payment-method" required><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="card">Tarjeta</option><option value="other">Otro</option></select></label>
+          <label class="checkline"><input id="ine-verified" type="checkbox"> Identidad verificada presencialmente con INE</label>
+          <button class="button button-dark" type="submit">Registrar pago y activar 30 días</button>
+        </form>
+        <div class="club-plan-reference" aria-label="Beneficios de cada plan">
+          <article class="club-plan-card"><h4>Básico · $269 / 30 días</h4><ul><li>2 cortes para el titular, uno por visita.</li><li>2 cortesías durante el periodo.</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+          <article class="club-plan-card"><h4>Plus · $549 / 30 días</h4><ul><li>2 cortes para el titular, uno por visita.</li><li>1 corte para un invitado acompañado del titular.</li><li>1 ritual de barba y 1 mascarilla facial.</li><li>2 cortesías durante el periodo.</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+          <article class="club-plan-card"><h4>Premium · $899 / 30 días</h4><ul><li>2 cortes para el titular y 2 para invitados, uno de cada tipo por visita.</li><li>1 ritual de barba y 1 mascarilla facial por visita.</li><li>Hasta 3 cortesías por visita (máximo 6 en el periodo).</li><li>Corte incluido hasta $150; Fade requiere $30 adicionales.</li></ul></article>
+        </div>
+      </section>
+      <section>
+        <div class="club-heading"><h3>Socios registrados</h3><span id="member-count" class="club-pill">0 socios</span></div>
+        <section id="member-detail" class="club-panel club-detail" hidden aria-live="polite"></section>
+        <div class="club-toolbar"><input id="search" placeholder="Buscar por nombre, teléfono o número de socio" aria-label="Buscar socios"></div>
+        <div id="members" class="club-list"><div class="club-empty">Inicia sesión para consultar los socios.</div></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Barber & Beauty"><p>Club Barber & Beauty · Administración interna</p></footer>
+</body></html>
