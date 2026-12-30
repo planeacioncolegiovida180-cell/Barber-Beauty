@@ -258,14 +258,14 @@
 
   const membershipLookupForm=document.querySelector('#membership-lookup-form');
   const membershipLookupPhone=document.querySelector('#membership-lookup-phone');
-  const membershipLookupNumber=document.querySelector('#membership-lookup-number');
+  const membershipLookupCode=document.querySelector('#membership-lookup-code');
   const membershipLookupResult=document.querySelector('#membership-lookup-result');
   if(membershipLookupForm){
     membershipLookupForm.addEventListener('submit',async event=>{
       event.preventDefault();
       if(!db){membershipLookupResult.textContent='El servicio no está disponible en este momento.';return;}
       const digits=membershipLookupPhone.value.replace(/\D/g,'').slice(-10);
-      const memberNumber=membershipLookupNumber.value.trim().toUpperCase();
+      const lookupCode=membershipLookupCode.value.trim().toUpperCase();
       if(!/^BB-[0-9]{6}$/.test(memberNumber)){
         membershipLookupResult.textContent='Escribe tu número de socio con el formato BB-000001.';
         membershipLookupResult.className='membership-lookup-result error';return;
@@ -280,7 +280,7 @@
       membershipLookupResult.className='membership-lookup-result';
       try{
         const {data,error}=await db.rpc('club_public_membership_status_v2',{
-          p_member_number:memberNumber,p_phone:digits
+          p_lookup_code:lookupCode,p_phone:digits
         });
         if(error) throw error;
         const record=Array.isArray(data)?data[0]:data;
