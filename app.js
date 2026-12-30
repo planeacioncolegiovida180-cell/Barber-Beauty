@@ -26,6 +26,22 @@
     if (help) help.textContent = 'Barber & Beauty asignará automáticamente al profesional disponible.';
   }
 
+  function renderBookingServiceSummary() {
+    const summary = document.querySelector('#booking-service-summary');
+    if (!summary) return;
+    const selected = services.find(service => service.id === serviceSelect.value);
+    if (!selected) {
+      summary.hidden = true;
+      summary.innerHTML = '';
+      return;
+    }
+    summary.hidden = false;
+    summary.innerHTML = `<div class="booking-summary-heading"><span>RESUMEN DEL SERVICIO</span><strong>${money(selected.price)}</strong></div>
+      <h4>${esc(selected.name)}</h4>
+      <p>${esc(selected.description || 'Servicio personalizado.')}</p>
+      <div class="booking-summary-meta"><span><b>${Number(selected.duration_minutes)} min</b> de atención aproximada</span><span>Precio en MXN</span></div>`;
+  }
+
   // Fotografías ilustrativas gratuitas de Unsplash; se enlaza la autoría en cada tarjeta.
   const servicePhotos = {
     fade: {
@@ -306,7 +322,7 @@
     });
   }
 
-  serviceSelect.addEventListener('change',loadTimes);
+  serviceSelect.addEventListener('change',()=>{renderBookingServiceSummary();loadTimes();});
   dateInput.addEventListener('change',loadTimes);
 
   form.addEventListener('submit',async e=>{
