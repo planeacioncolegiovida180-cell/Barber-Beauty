@@ -25,6 +25,26 @@
     .agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .appointment-card{padding:18px;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.72)}
     .appointment-card h4{margin:8px 0}
+
+    /* Mejor contraste en las tarjetas de citas de la agenda interna */
+    .appointment-card{
+      background:#29252b!important;
+      border:1px solid rgba(215,180,119,.55)!important;
+      color:#f4edf0!important;
+    }
+    .appointment-card .service-price{
+      color:#e8c27d!important;
+      font-weight:800!important;
+      opacity:1!important;
+    }
+    .appointment-card .appointment-time,
+    .appointment-card h4,
+    .appointment-card p{
+      color:#f4edf0!important;
+      opacity:1!important;
+    }
+    .appointment-card h4{font-weight:750!important}
+    .appointment-card p{line-height:1.65}
     .appointment-time{font-size:1.15rem;font-weight:700}
     .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
     .appointment-actions button{cursor:pointer}
