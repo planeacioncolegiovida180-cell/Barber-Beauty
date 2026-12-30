@@ -674,3 +674,9 @@ footer{background:#141318}
 .club-booking-option > small{
   color:#f4edf0!important;
 }
+
+
+/* Contraste mejorado para la nota de asignación automática */
+.automatic-assignment-note > #provider-help{
+  color:#f4edf0!important;
+}
