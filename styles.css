@@ -1643,3 +1643,64 @@ footer>a:focus-visible{outline:2px solid #e8b8cf;outline-offset:5px}
 @media(prefers-reduced-motion:reduce){
   .membership-result-card{animation:none}
 }
+
+
+/* BB37: estados claros y consistentes en la consulta de membresía */
+.membership-lookup-result.is-loading,
+.membership-lookup-result.is-error,
+.membership-lookup-result.is-info{
+  position:relative;
+  display:block;
+  padding:14px 15px 14px 43px!important;
+  border:1px solid #806747!important;
+  border-radius:7px;
+  background:#211d25!important;
+  color:#f5eaf0!important;
+  font-size:12px;
+  line-height:1.7;
+  box-shadow:inset 3px 0 #d8b77f,0 7px 18px #0002;
+}
+.membership-lookup-result.is-loading:before,
+.membership-lookup-result.is-error:before,
+.membership-lookup-result.is-info:before{
+  position:absolute;left:15px;top:14px;
+  display:grid;place-items:center;
+  width:17px;height:17px;
+  font-size:12px;font-weight:900;
+}
+.membership-lookup-result.is-loading{
+  border-color:#9b7890!important;
+  box-shadow:inset 3px 0 #e8b8cf,0 7px 18px #0002;
+}
+.membership-lookup-result.is-loading:before{
+  content:"";
+  width:13px;height:13px;left:16px;top:15px;
+  border:2px solid #735c6b;border-top-color:#f0bfd1;
+  border-right-color:#d8b77f;border-radius:50%;
+  animation:membershipLookupSpin .8s linear infinite;
+}
+.membership-lookup-result.is-error{
+  border-color:#98564e!important;
+  background:linear-gradient(110deg,#382321,#211d25 75%)!important;
+  color:#ffe0dc!important;
+  box-shadow:inset 3px 0 #e58d83,0 7px 18px #0002;
+}
+.membership-lookup-result.is-error:before{
+  content:"!";
+  color:#ffd1ca;background:#713c36;border-radius:50%;
+}
+.membership-lookup-result.is-info{
+  border-color:#9b8058!important;
+  background:linear-gradient(110deg,#332b20,#211d25 75%)!important;
+  color:#f8e9c9!important;
+}
+.membership-lookup-result.is-info:before{
+  content:"i";
+  color:#211b20;background:#d8b77f;border-radius:50%;
+  font-family:Georgia,serif;font-style:italic;
+}
+.membership-lookup-result.is-success{padding:0!important;background:transparent!important;border:0!important}
+@keyframes membershipLookupSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .membership-lookup-result.is-loading:before{animation:none;border-top-color:#f0bfd1}
+}
