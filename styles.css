@@ -737,3 +737,14 @@ footer{background:#141318}
  body{padding-bottom:76px}
 }
 @media(prefers-reduced-motion:reduce){.mobile-booking-cta{transition:none}}
+
+
+/* BB25: invitación a compartir opiniones reales, sin testimonios inventados */
+.review-invitation{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:42px 10vw;background:#29232c;color:#f8f4ed;border-top:1px solid #4a3947;border-bottom:1px solid #4a3947}
+.review-invitation>div{max-width:590px}
+.review-invitation .eyebrow{margin-bottom:10px}
+.review-invitation h2{font:600 clamp(27px,3.4vw,38px)/1.1 'Playfair Display',serif;margin:0;color:#f8f4ed}
+.review-invitation p:not(.eyebrow){font-size:13px;line-height:1.7;color:#d9cdd5;margin:10px 0 0}
+.review-link{flex:0 0 auto;background:#e8b8cf;color:#211820;border:1px solid #f0c8da;border-radius:7px;min-height:48px}
+.review-link:hover{background:#f0c9dc}
+@media(max-width:760px){.review-invitation{padding:38px 7vw;align-items:flex-start;flex-direction:column;gap:20px}.review-link{width:100%;justify-content:space-between}}
