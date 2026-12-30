@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Consulta el estado de tu cita en Barber & Beauty con tu código de reservación y teléfono registrado.">
+  <title>Consultar cita | Barber & Beauty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="consulta.js"></script>
+  <style>
+    .lookup-wrap{max-width:650px;margin:0 auto}
+    .lookup-card{background:var(--cream);padding:clamp(24px,5vw,42px);margin-top:28px}.lookup-card label{display:flex;flex-direction:column;gap:8px;margin:0 0 17px;font-size:11px;font-weight:600}.lookup-card input{width:100%;border:1px solid var(--line);background:white;padding:12px;color:var(--ink);font:12px DM Sans;min-height:42px}
+    .lookup-result{margin-top:22px;padding:22px;background:white;border:1px solid var(--line)}
+    .lookup-result h3{font:600 25px 'Playfair Display';margin:0 0 12px}
+    .lookup-status{display:inline-block;padding:8px 12px;margin:8px 0 14px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+    .lookup-status.pending{background:#fff0c9;color:#75520a}
+    .lookup-status.confirmed{background:#dcefe2;color:#205b35}
+    .lookup-status.cancelled{background:#f6dddd;color:#8a2929}
+    .lookup-details{font-size:13px;line-height:1.9;color:#555}
+    .lookup-help{font-size:12px;line-height:1.7;color:#625e56}
+    .lookup-assistance{margin-top:28px;padding:24px;background:white;border:1px solid var(--line)}
+    .lookup-assistance h3{font:600 22px 'Playfair Display';margin:0 0 10px}
+    .lookup-assistance>p{font-size:13px;line-height:1.75;color:#625e56}
+    .lookup-assistance .button{margin:8px 0 12px}
+    .lookup-status-guide{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+    .lookup-status-guide p{font-size:12px;line-height:1.65;color:#4f4b44;margin:8px 0}
+    @media(max-width:600px){.lookup-wrap{padding:0}.section.lookup-section{padding:55px 7vw}.lookup-assistance{padding:21px 18px}}
+  </style>
+</head>
+<body>
+  <header class="topbar lookup-topbar">
+    <a class="brand-logo" href="index.html" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"></a>
+    <a class="top-link" href="index.html#reservar">Reservar cita</a>
+  </header>
+  <main class="section lookup-section">
+    <div class="lookup-wrap">
+      <div class="lookup-intro">
+        <p class="eyebrow">BARBER & BEAUTY · ATENCIÓN A CLIENTES</p>
+        <h1>Consulta tu cita</h1>
+        <p>Revisa el estado y los detalles de tu reservación en unos sencillos pasos.</p>
+      </div>
+      <div class="lookup-instructions">
+        <span class="lookup-step">ANTES DE COMENZAR</span>
+        <p>Ten a la mano tu código corto (comienza con BB-) y el mismo número de teléfono que registraste. Ambos datos deben coincidir para proteger tu información.</p>
+      </div>
+      <form id="lookup-form" class="lookup-card">
+        <label>Código de cita
+          <input id="appointment-code" type="text" placeholder="Ej. BB-A4F29C7D2E" required autocomplete="off">
+        </label>
+        <label>Número de teléfono
+          <input id="lookup-phone" type="tel" maxlength="20" placeholder="El número que usaste al reservar" required>
+        </label>
+        <button class="button button-dark submit" type="submit">Consultar estado <span>→</span></button>
+        <div id="lookup-message" class="message" role="status" aria-live="polite"></div>
+        <div id="lookup-result" class="lookup-result" hidden></div>
+        <p class="lookup-help">Al consultar tu cita, tus datos se utilizan conforme a nuestro <a href="privacidad.html">aviso de privacidad</a>.</p>
+      </form>
+      <p class="lookup-help">Por privacidad, solo podrás consultar una cita si coinciden el código y el teléfono registrados al reservar.</p>
+      <section class="lookup-assistance" aria-labelledby="lookup-assistance-title">
+        <h3 id="lookup-assistance-title">¿Perdiste tu código o necesitas hacer un cambio?</h3>
+        <p>Si no encuentras tu código, deseas cambiar o cancelar tu cita, escríbenos por WhatsApp. Para ayudarte, comparte el nombre y el teléfono que registraste al reservar, además de la fecha aproximada de tu cita.</p>
+        <a class="button button-dark" href="https://wa.me/526251269646?text=Hola%2C%20necesito%20ayuda%20con%20mi%20cita%20de%20Barber%20%26%20Beauty." target="_blank" rel="noopener noreferrer">Solicitar ayuda por WhatsApp <span aria-hidden="true">↗</span></a>
+        <div class="lookup-status-guide">
+          <p><strong>Pendiente:</strong> recibimos tu solicitud, pero todavía no está confirmada.</p>
+          <p><strong>Confirmada:</strong> tu horario ya fue aprobado.</p>
+          <p><strong>Cancelada:</strong> la cita fue cancelada; puedes contactarnos para revisar otra fecha.</p>
+        </div>
+        <p class="lookup-help">Importante: enviar una solicitud no reserva el horario por sí solo. Tu cita queda confirmada cuando recibas la confirmación de Barber &amp; Beauty.</p>
+      </section>
+    </div>
+  </main>
+  <footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Atención con intención. Detalles que hacen la diferencia.</p><a href="privacidad.html">Aviso de privacidad</a><a href="index.html">Volver al inicio</a></footer>
+</body>
+</html>
