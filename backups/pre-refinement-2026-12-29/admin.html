@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agenda del equipo | Barber & Beauty</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
+  <style>
+    .admin-login{max-width:520px;margin:30px 0}
+    .agenda-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:24px 0}
+    .agenda-toolbar label{display:grid;gap:7px;font-size:.9rem;color:var(--text,#333)}
+    /* Etiquetas de filtros en blanco para mejorar su legibilidad */
+    .agenda-toolbar > label{color:#ffffff!important;font-weight:650}
+    .agenda-toolbar input,.agenda-toolbar select{min-height:44px;padding:10px 12px;border:1px solid #c9c2b5;border-radius:8px;background:#fff;color:#222}
+    .agenda-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .agenda-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+    .agenda-stat{padding:0;border:0;background:transparent}
+    .agenda-stat-button{width:100%;height:100%;padding:16px;text-align:left;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.65);color:inherit;cursor:pointer;transition:.18s}
+    .agenda-stat-button:hover{transform:translateY(-2px);border-color:var(--gold)}
+    .agenda-stat-button.active{border:2px solid var(--gold);background:#eee8df;box-shadow:0 4px 14px #29272512}
+    .agenda-stat-button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    /* Contraste alto para los cuatro indicadores de citas */
+    .agenda-stat-button{background:#29252b!important;border-color:rgba(215,180,119,.55)!important;color:#f4edf0!important}
+    .agenda-stat-button span{display:block;font-size:.82rem;color:#f4edf0!important;opacity:1!important;font-weight:650}
+    .agenda-stat-button strong{display:block;font-size:1.7rem;margin-top:5px;color:#e8c27d!important;opacity:1!important;font-weight:800}
+    .agenda-stat-button.active{background:#40343d!important;border:2px solid #e8c27d!important;color:#fff!important}
+    .agenda-stat-button.active span{color:#fff!important}
+    .agenda-stat-button.active strong{color:#f3ce8d!important}
+    .agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .appointment-card{padding:18px;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.72)}
+    .appointment-card h4{margin:8px 0}
+
+    /* Mejor contraste en las tarjetas de citas de la agenda interna */
+    .appointment-card{
+      background:#29252b!important;
+      border:1px solid rgba(215,180,119,.55)!important;
+      color:#f4edf0!important;
+    }
+    .appointment-card .service-price{
+      color:#e8c27d!important;
+      font-weight:800!important;
+      opacity:1!important;
+    }
+    .appointment-card .appointment-time,
+    .appointment-card h4,
+    .appointment-card p{
+      color:#f4edf0!important;
+      opacity:1!important;
+    }
+    .appointment-card h4{font-weight:750!important}
+    .appointment-card p{line-height:1.65}
+    .appointment-time{font-size:1.15rem;font-weight:700}
+    .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .appointment-actions button{cursor:pointer}
+    .status-pill{display:inline-block;padding:5px 9px;border-radius:30px;font-size:.75rem;font-weight:700;background:#eee}
+    .status-pending{background:#fff0c9;color:#75520a}
+    .status-confirmed{background:#dcefe2;color:#205b35}
+    .status-cancelled{background:#f6dddd;color:#8a2929}
+    .agenda-empty{padding:28px;text-align:center;border:1px dashed #b9ad98;border-radius:12px}
+    .confirmed-subfilters{margin:4px 0 22px;padding:16px;border:1px solid rgba(150,130,95,.25);border-radius:12px;background:rgba(255,255,255,.38)}
+    .confirmed-subfilters[hidden]{display:none}
+    .attendance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .attendance-filter{padding:12px;text-align:left;border:1px solid rgba(150,130,95,.3);border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+    .attendance-filter.active{border:2px solid var(--gold);background:#eee8df}
+    .attendance-filter span,.attendance-filter strong{display:block}
+    .attendance-filter span{font-size:.8rem;opacity:.8}
+    .attendance-filter strong{font-size:1.35rem;margin-top:5px}
+    .attendance-attended{background:#dcefe2;color:#205b35}
+    .attendance-no_show{background:#f6dddd;color:#8a2929}
+    .attendance-unmarked{background:#eee;color:#555}
+    .agenda-note{font-size:.9rem;opacity:.8}
+    .attended-provider-field{display:grid;gap:6px;min-width:220px;font-size:.82rem;font-weight:600}
+    .attended-provider-field select{min-height:40px;padding:8px 10px;border:1px solid #c9c2b5;border-radius:8px;background:#fff;color:#222}
+
+    @media(max-width:640px){.agenda-stats,.attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.agenda-toolbar>*{width:100%}.agenda-actions button{flex:1}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-logo" href="index.html" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"></a>
+    <nav class="site-nav"><a class="top-link" href="club.html">Club Barber & Beauty</a><a class="top-link" href="index.html">Ver catálogo</a></nav>
+  </header>
+  <main class="section">
+    <p class="eyebrow">GESTIÓN INTERNA</p>
+    <h2>Agenda de citas</h2>
+    <p class="muted">Ingresa con el correo y contraseña del equipo administrador.</p>
+    <form id="login" class="booking-form admin-login">
+      <label>Correo<input id="email" type="email" required autocomplete="username"></label>
+      <label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label>
+      <button class="button button-dark" type="submit">Entrar</button>
+      <div id="status" class="message" role="status"></div>
+    </form>
+    <section id="panel" hidden>
+      <div class="agenda-heading">
+        <div><h3>Administrar citas</h3><p class="muted" id="agenda-label">Consulta todas las citas por estado, sin importar la fecha.</p></div>
+        <button id="logout" class="button button-dark" type="button">Cerrar sesión</button>
+      </div>
+      <div class="agenda-toolbar">
+        <label>Mes<select id="month-filter"><option value="current">Cargando meses…</option></select></label>
+        <label>Profesional asignado<select id="provider-filter"><option value="all">Todos</option></select></label>
+        <label>Atendido por<select id="attended-provider-filter"><option value="all">Todos</option></select></label>
+        <div class="agenda-actions"><button id="refresh" class="filter" type="button">Actualizar citas</button></div>
+      </div>
+      <div class="agenda-stats" aria-label="Filtrar citas por estado">
+        <div class="agenda-stat"><button class="agenda-stat-button active" type="button" data-status-filter="all" aria-pressed="true"><span>Todas las citas</span><strong id="count-total">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="pending" aria-pressed="false"><span>Pendientes</span><strong id="count-pending">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="confirmed" aria-pressed="false"><span>Confirmadas</span><strong id="count-confirmed">0</strong></button></div>
+        <div class="agenda-stat"><button class="agenda-stat-button" type="button" data-status-filter="cancelled" aria-pressed="false"><span>Canceladas</span><strong id="count-cancelled">0</strong></button></div>
+      </div>
+      <div id="confirmed-subfilters" class="confirmed-subfilters" hidden aria-label="Filtrar citas confirmadas por asistencia">
+        <p class="muted">Seguimiento de citas confirmadas</p>
+        <div class="attendance-stats">
+          <button class="attendance-filter active" type="button" data-attendance-filter="all" aria-pressed="true"><span>Todas las confirmadas</span><strong id="count-confirmed-all">—</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="attended" aria-pressed="false"><span>Atendidas</span><strong id="count-attended">0</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="no_show" aria-pressed="false"><span>No atendidas</span><strong id="count-no-show">0</strong></button>
+          <button class="attendance-filter" type="button" data-attendance-filter="unmarked" aria-pressed="false"><span>Sin registrar</span><strong id="count-unmarked">0</strong></button>
+        </div>
+      </div>
+      <div id="panel-status" class="message" role="status"></div>
+      <div id="appointments" class="service-grid" style="margin-top:18px"></div>
+    </section>
+  </main>
+  <footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Agenda interna del equipo</p></footer>
+</body>
+</html>
