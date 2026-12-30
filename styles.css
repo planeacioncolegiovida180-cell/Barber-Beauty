@@ -651,10 +651,10 @@ footer>a:hover{color:var(--rose)}
  .service-photo{transition:none}
 }
 
-/* Ajustes solicitados: contraste de llamada en ubicación y fondos generales */
+/* Ajuste de contraste: texto blanco en el botón Llamar ahora */
 .location-card .location-actions a.location-phone{
-  color:#000000!important;
-  -webkit-text-fill-color:#000000!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
 }
 .topbar{background:#19181e}
 .hero{
