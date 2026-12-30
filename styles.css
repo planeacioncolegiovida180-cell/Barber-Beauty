@@ -880,3 +880,24 @@ footer{background:#141318}
   .membership-plan-card{transition:none}
   .membership-plan-card:hover{transform:none}
 }
+
+
+/* BB27: resumen claro del servicio seleccionado antes de elegir horario */
+.booking-service-summary{
+  margin:-5px 0 20px;padding:17px 18px;
+  border:1px solid #8b6b7b;border-left:3px solid #f0b8c8;
+  border-radius:9px;background:linear-gradient(135deg,#29212a,#1c1a20);
+  color:#f7eff2;box-shadow:0 10px 24px #0003;
+}
+.booking-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.booking-summary-heading>span{color:#f0b8c8;font-size:9px;font-weight:800;letter-spacing:.16em}
+.booking-summary-heading>strong{color:#d7b477;font:600 22px 'Playfair Display',serif;white-space:nowrap}
+.booking-service-summary h4{margin:9px 0 5px;color:#fff8f8;font:600 19px/1.25 'Playfair Display',serif}
+.booking-service-summary p{margin:0;color:#d0c4cb;font-size:12px;line-height:1.6}
+.booking-summary-meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #51404c;color:#d6cbd1;font-size:11px}
+.booking-summary-meta b{color:#f0b8c8}
+@media(max-width:440px){
+  .booking-service-summary{padding:15px}
+  .booking-summary-heading>strong{font-size:20px}
+  .booking-summary-meta{flex-direction:column;gap:5px}
+}
