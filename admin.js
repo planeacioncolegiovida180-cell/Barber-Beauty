@@ -127,7 +127,7 @@
         '🕒 Hora: '+displayTime(appointment.start_time),'',
         appointment.status==='confirmed'?'Será un gusto recibirte y brindarte una excelente atención. Queremos que disfrutes tu experiencia y salgas encantado(a) con el resultado.':appointment.status==='cancelled'?'Si deseas agendar una nueva visita, será un gusto ayudarte.':'En breve nos pondremos en contacto contigo para confirmar tu horario.',
         appointment.status==='confirmed'?'¡Te esperamos! 💈✨':''
-      ].join('\\n');
+      ].join('\n');
       const whatsapp=phone?'https://api.whatsapp.com/send?'+new URLSearchParams({phone:'52'+phone,text:whatsappMessage}).toString():'';
       const statusClass='status-'+(['pending','confirmed','cancelled'].includes(appointment.status)?appointment.status:'pending');
       const actions=[];
