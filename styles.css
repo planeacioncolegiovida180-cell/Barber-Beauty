@@ -1040,3 +1040,102 @@ footer{background:#141318}
   .section#servicios .service-card,
   .section#servicios .service-card .service-book-button{transition:none}
 }
+
+
+/* BB30: experiencia premium en ubicación y contacto */
+.location-section{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  grid-template-columns:minmax(0,.88fr) minmax(320px,1.12fr);
+  gap:clamp(36px,7vw,100px);
+  padding-top:clamp(82px,9vw,122px);
+  padding-bottom:clamp(82px,9vw,122px);
+  background:radial-gradient(ellipse at 82% 48%,#382733 0%,#211c25 42%,#111116 100%);
+}
+.location-section:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:440px;height:440px;
+  right:-170px;top:50%;
+  transform:translateY(-50%);
+  border:1px solid #d0ad7330;border-radius:50%;
+  box-shadow:0 0 0 28px #d0ad7309,0 0 0 58px #d0ad7306;
+  pointer-events:none;
+}
+.location-copy .eyebrow{color:#e8b8cf;letter-spacing:.2em}
+.location-copy h2{
+  margin:0;
+  color:#fff7f7;
+  font-size:clamp(43px,5.3vw,68px);
+  line-height:1.02;
+}
+.location-copy h2 em{color:#d8b77f}
+.location-copy>p:not(.eyebrow){
+  max-width:410px;margin:19px 0 0;
+  color:#ded3da;font-size:14px;line-height:1.85;
+}
+.location-card{
+  position:relative;
+  padding:clamp(28px,4vw,46px);
+  background:linear-gradient(145deg,#302631 0%,#1b1920 78%);
+  border:1px solid #806747;
+  border-radius:12px;
+  box-shadow:0 24px 60px #0007,inset 0 1px #ffffff0a;
+}
+.location-card:before{
+  content:"";position:absolute;left:28px;right:28px;top:0;height:3px;
+  background:linear-gradient(90deg,#e8b8cf,#d8b77f,transparent);
+}
+.location-label{
+  display:inline-flex;align-items:center;gap:9px;
+  color:#e8b8cf;font-size:9px;font-weight:800;letter-spacing:.2em;
+}
+.location-label:before{
+  content:"";width:19px;height:1px;background:#d8b77f;
+}
+.location-card h3{
+  margin:17px 0 12px;color:#fff7f7;
+  font:600 clamp(27px,3vw,34px)/1.15 'Playfair Display',serif;
+}
+.location-card p{
+  margin:0;color:#ddd1d8;font-size:13px;line-height:1.95;
+}
+.location-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:11px;
+  margin-top:24px;padding-top:20px;border-top:1px solid #594653;
+}
+.location-card .location-actions .button-dark{
+  min-height:49px;padding:13px 19px;
+  background:#d8b77f;color:#19171a;border:1px solid #e4c995;
+  border-radius:6px;font-size:12px;font-weight:800;
+}
+.location-card .location-actions .button-dark:hover{
+  background:#e8b8cf;border-color:#e8b8cf;color:#211820;
+}
+.location-card .location-actions .location-phone{
+  min-height:49px;padding:0 17px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #9a7888;border-radius:6px;
+  background:#241e27;color:#fff2f7!important;
+  -webkit-text-fill-color:#fff2f7!important;
+  font-size:12px;font-weight:800;text-decoration:none;
+  transition:background .18s ease,border-color .18s ease;
+}
+.location-card .location-actions .location-phone:hover{
+  background:#392a35;border-color:#e8b8cf;
+}
+@media(max-width:900px){
+  .location-section{grid-template-columns:1fr;gap:30px}
+  .location-copy>p:not(.eyebrow){max-width:600px}
+  .location-card{max-width:680px}
+}
+@media(max-width:600px){
+  .location-section{padding:62px 7vw;gap:25px}
+  .location-card{padding:27px 21px}
+  .location-card:before{left:21px;right:21px}
+  .location-actions{align-items:stretch;flex-direction:column}
+  .location-card .location-actions .button-dark,
+  .location-card .location-actions .location-phone{width:100%;justify-content:space-between}
+}
