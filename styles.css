@@ -1576,3 +1576,70 @@ footer>a:focus-visible{outline:2px solid #e8b8cf;outline-offset:5px}
 @media(prefers-reduced-motion:reduce){
   #membership-lookup-form input,#membership-lookup-form .button{transition:none}
 }
+
+
+/* BB36: presentación premium del resultado de consulta de membresía */
+.membership-lookup-result:not(:empty){
+  padding:0;border:0;background:transparent;
+}
+.membership-result-card{
+  display:grid;gap:15px;padding:17px;
+  border:1px solid #806747;border-radius:8px;
+  background:
+    radial-gradient(ellipse at 100% 0%,#d8b77f12,transparent 48%),
+    linear-gradient(145deg,#302731,#1b1920);
+  box-shadow:inset 0 1px #ffffff0a,0 8px 22px #0003;
+  animation:membershipResultReveal .28s ease-out both;
+}
+.membership-result-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;padding-bottom:13px;
+  border-bottom:1px solid #ffffff1c;
+}
+.membership-result-label{
+  color:#e8b8cf;font-size:9px;font-weight:800;
+  letter-spacing:.15em;line-height:1.5;
+}
+.membership-result-status{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 11px;border:1px solid;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.025em;
+}
+.membership-result-status>span{
+  display:grid;place-items:center;width:17px;height:17px;
+  border-radius:50%;font-size:11px;font-weight:900;
+}
+.membership-result-status.active{
+  color:#a9e8bd;background:#173526;border-color:#477b5a;
+}
+.membership-result-status.active>span{background:#28583b;color:#d8ffe3}
+.membership-result-status.inactive{
+  color:#ffc0b8;background:#402321;border-color:#98564e;
+}
+.membership-result-status.inactive>span{background:#713c36;color:#ffe4df}
+.membership-result-details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.membership-result-detail{
+  min-width:0;display:grid;align-content:start;gap:6px;
+  padding:12px;border:1px solid #5b4855;border-radius:6px;
+  background:#11101570;
+}
+.membership-result-detail>span{
+  color:#cdbdc7;font-size:9px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;
+}
+.membership-result-detail>strong{
+  color:#fff4f7;font-size:12px;line-height:1.55;
+  overflow-wrap:anywhere;
+}
+@keyframes membershipResultReveal{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:440px){
+  .membership-result-card{padding:14px;gap:12px}
+  .membership-result-details{grid-template-columns:1fr}
+  .membership-result-detail{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .membership-result-card{animation:none}
+}
