@@ -28,7 +28,7 @@ declare
   v_club_phone text;
 begin
   if coalesce(p_is_club_member,false) then
-    v_club_phone := right(regexp_replace(coalesce(p_club_phone,''),'\\D','','g'),10);
+    v_club_phone := right(regexp_replace(coalesce(p_club_phone,''),'[^0-9]','','g'),10);
     if length(v_club_phone) <> 10 then
       raise exception 'CLUB_PHONE_INVALID';
     end if;
@@ -36,7 +36,7 @@ begin
       select 1
       from public.club_members cm
       join public.club_memberships ms on ms.member_id=cm.id
-      where right(regexp_replace(coalesce(cm.phone,''),'\\D','','g'),10)=v_club_phone
+      where right(regexp_replace(coalesce(cm.phone,''),'[^0-9]','','g'),10)=v_club_phone
         and ms.status='active'
         and now() between ms.starts_at and ms.ends_at
     ) then
@@ -95,7 +95,7 @@ as $$
 declare
   v_phone text;
 begin
-  v_phone:=right(regexp_replace(coalesce(p_phone,''),'\\D','','g'),10);
+  v_phone:=right(regexp_replace(coalesce(p_phone,''),'[^0-9]','','g'),10);
   if length(v_phone)<>10 then
     return query select false,null::text,null::timestamptz,null::timestamptz,false;
     return;
@@ -112,7 +112,7 @@ begin
     limit 1
   ) ms on true
   left join public.club_plans pl on pl.id=ms.plan_id
-  where right(regexp_replace(coalesce(cm.phone,''),'\\D','','g'),10)=v_phone
+  where right(regexp_replace(coalesce(cm.phone,''),'[^0-9]','','g'),10)=v_phone
   limit 1;
 
   if not found then
