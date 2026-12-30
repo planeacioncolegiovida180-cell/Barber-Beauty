@@ -411,3 +411,20 @@ footer>a{color:#d7b477}
   .service-card{transition:none}
   .service-card:hover{transform:none}
 }
+
+
+/* BB PREMIUM FIX: contraste accesible del botón "Llamar ahora" */
+.booking-contact-actions a.button-dark[href^="tel:"]{
+  background:#c9a56a!important;
+  border:1px solid #c9a56a!important;
+  color:#171419!important;
+  -webkit-text-fill-color:#171419!important;
+  font-weight:800!important;
+  text-shadow:none!important;
+}
+.booking-contact-actions a.button-dark[href^="tel:"] span{color:#171419!important}
+.booking-contact-actions a.button-dark[href^="tel:"]:hover{
+  background:#e0bd82!important;
+  border-color:#e0bd82!important;
+  color:#171419!important;
+}
