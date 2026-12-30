@@ -748,3 +748,135 @@ footer{background:#141318}
 .review-link{flex:0 0 auto;background:#e8b8cf;color:#211820;border:1px solid #f0c8da;border-radius:7px;min-height:48px}
 .review-link:hover{background:#f0c9dc}
 @media(max-width:760px){.review-invitation{padding:38px 7vw;align-items:flex-start;flex-direction:column;gap:20px}.review-link{width:100%;justify-content:space-between}}
+
+
+/* BB26: refinamiento visual del encabezado, catálogo y tarjetas del Club */
+.topbar{
+  position:relative;z-index:20;min-height:94px;padding:10px clamp(22px,7vw,112px);
+  background:#111116;border-bottom:1px solid #b99a6845;
+}
+.brand-logo img{width:166px;max-height:82px;filter:drop-shadow(0 5px 15px #0008)}
+.site-nav{gap:clamp(13px,2.1vw,30px)}
+.site-nav .top-link{
+  min-height:40px;display:inline-flex;align-items:center;gap:9px;
+  padding:8px 0;border:0;color:#eee6e9;font-size:12px;font-weight:600;
+  letter-spacing:.035em;transition:color .2s ease;
+}
+.site-nav .top-link:hover{color:#e8b8cf}
+.site-nav .top-link-booking{
+  min-height:42px;padding:0 17px;border:1px solid #c5a779;border-radius:5px;
+  background:#c5a779;color:#19171a;font-weight:800;
+}
+.site-nav .top-link-booking:hover{background:#e8b8cf;border-color:#e8b8cf;color:#19171a}
+.hero{
+  min-height:560px;padding-top:clamp(76px,8vw,112px);padding-bottom:clamp(76px,8vw,112px);
+  background:radial-gradient(ellipse at 78% 46%,#392531 0%,#201921 38%,#0d0d11 80%);
+}
+.hero:after{border-color:#d0ad7350;box-shadow:0 0 0 34px #d0ad730b,0 0 0 72px #d0ad7307}
+.hero-copy{max-width:680px}
+.hero .eyebrow{color:#e8b8cf}
+.hero h1{font-size:clamp(54px,6.8vw,94px);line-height:.98}
+.hero-text{max-width:470px;color:#e1d5dc}
+.hero .button-light{min-height:54px;padding:16px 24px;background:#e8b8cf;color:#211820;border:1px solid #f0c8da;border-radius:5px}
+.hero .button-light:hover{background:#f4d4e1}
+.hero-secondary-link{color:#f0e4e9}
+.hero-logo{width:min(100%,460px);max-height:420px;filter:drop-shadow(0 26px 48px #0009)}
+.section#servicios{background:#141319;padding-top:clamp(76px,8vw,108px);padding-bottom:clamp(76px,8vw,108px)}
+.section#servicios .section-heading{margin-bottom:34px}
+.section#servicios .section-heading h2{color:#fff7f7}
+.section#servicios .section-heading .muted{color:#d1c5cc}
+.section#servicios .eyebrow{color:#e8b8cf}
+.section#servicios .filters{border-bottom-color:#4b3d48}
+.section#servicios .filter{color:#d4c8cf}
+.section#servicios .filter.active{background:#30232c;border:1px solid #795363;color:#ffe0eb;border-radius:4px;padding:10px 14px}
+.section#servicios .filter:hover{color:#ffe0eb}
+.section#servicios .service-grid{gap:20px}
+.section#servicios .service-card{
+  padding:18px;background:linear-gradient(155deg,#242029 0%,#17161c 100%);
+  border:1px solid #49404a;border-radius:8px;box-shadow:0 14px 34px #0005;
+}
+.section#servicios .service-card:hover{border-color:#c5a779;box-shadow:0 20px 42px #0008}
+.section#servicios .service-photo-wrap{margin:-18px -18px 19px;aspect-ratio:1.42/1;background:#29232c}
+.section#servicios .service-photo{filter:saturate(.88) contrast(1.03)}
+.section#servicios .service-category{color:#e8b8cf}
+.section#servicios .service-price{color:#d8b77f}
+.section#servicios .service-card h3{color:#fff7f7}
+.section#servicios .service-card p{color:#d2c7ce}
+.section#servicios .service-meta{color:#bdb0b8}
+.section#servicios .service-book-button{border-top-color:#51414d;color:#f4e9ed}
+.section#servicios .service-book-button span{color:#d8b77f}
+.section#servicios .service-book-button:hover{color:#e8b8cf}
+.club-home-section{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(76px,8vw,108px) clamp(24px,10vw,160px);
+  background:radial-gradient(ellipse at 50% 0%,#392a35 0%,#242129 48%,#17161b 100%);
+}
+.club-home-section:before{
+  content:"";position:absolute;z-index:-1;left:50%;top:-190px;width:560px;height:560px;
+  transform:translateX(-50%);border:1px solid #d0ad7320;border-radius:50%;
+  box-shadow:0 0 0 34px #d0ad7308,0 0 0 70px #d0ad7305;pointer-events:none;
+}
+.club-home-heading{margin-bottom:38px}
+.club-home-heading .eyebrow{color:#e8b8cf}
+.club-home-heading h2{color:#fff7f7}
+.club-home-heading>p:last-child{color:#d9cdd5}
+.membership-plan-grid{gap:18px}
+.membership-plan-card{
+  position:relative;overflow:hidden;min-height:100%;padding:27px 24px 25px;
+  background:linear-gradient(155deg,#302a31,#211e25);color:#f8f4ed;
+  border:1px solid #64505d;border-radius:10px;box-shadow:0 16px 36px #0004;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.membership-plan-card:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#b78d68,#e8b8cf);
+}
+.membership-plan-card:hover{transform:translateY(-5px);border-color:#c5a779;box-shadow:0 22px 44px #0007}
+.membership-plan-card.featured{
+  background:linear-gradient(155deg,#3a2b37,#241e27);
+  border:1px solid #d0ad73;box-shadow:0 18px 42px #0006;
+}
+.membership-plan-card.featured:before{height:4px;background:linear-gradient(90deg,#e8b8cf,#d8b77f,#e8b8cf)}
+.plan-kicker{color:#e8b8cf;font-size:10px;letter-spacing:1.7px}
+.membership-plan-card h3{color:#fff7f7;font-size:28px;margin:11px 0}
+.plan-price{color:#e0bf87;font-size:32px}
+.plan-price small{color:#d1c5cc}
+.membership-plan-card ul{padding-left:19px;color:#e0d6dc;font-size:12px;line-height:1.85}
+.membership-plan-card li{padding-left:2px;margin:5px 0}
+.membership-plan-card li::marker{color:#d8b77f}
+.membership-terms{color:#d4c8cf}
+.membership-lookup-card{
+  background:#f4f0e8;border:1px solid #c5a779;border-radius:10px;
+  box-shadow:0 18px 42px #0004;
+}
+.membership-lookup-card h3{color:#292725}
+.membership-lookup-card p:not(.eyebrow){color:#514c43}
+@media(max-width:760px){
+  .topbar{padding:12px 6vw 14px;gap:12px;background:#111116}
+  .brand-logo img{width:138px;max-height:68px}
+  .site-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px}
+  .site-nav .top-link{justify-content:center;min-height:36px;font-size:11px;padding:7px 2px}
+  .site-nav .top-link-booking{grid-column:span 3;min-height:42px}
+  .hero{padding:60px 7vw 38px;min-height:0}
+  .hero h1{font-size:clamp(48px,12.5vw,68px)}
+  .hero-art{min-height:205px}
+  .hero-logo{width:min(76%,310px);max-height:235px}
+  .section#servicios{padding:62px 7vw}
+  .section#servicios .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .section#servicios .service-card{padding:14px}
+  .section#servicios .service-photo-wrap{margin:-14px -14px 15px;aspect-ratio:1.15/1}
+  .section#servicios .service-card h3{font-size:18px}
+  .club-home-section{padding:62px 7vw}
+  .membership-plan-grid{gap:13px}
+  .membership-plan-card{padding:22px 19px}
+}
+@media(max-width:520px){
+  .site-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site-nav .top-link-booking{grid-column:span 2}
+  .section#servicios .service-grid{grid-template-columns:1fr}
+  .section#servicios .service-photo-wrap{aspect-ratio:1.55/1}
+}
+@media(prefers-reduced-motion:reduce){
+  .membership-plan-card{transition:none}
+  .membership-plan-card:hover{transform:none}
+}
