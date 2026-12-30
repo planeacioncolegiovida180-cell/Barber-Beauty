@@ -1139,3 +1139,93 @@ footer{background:#141318}
   .location-card .location-actions .button-dark,
   .location-card .location-actions .location-phone{width:100%;justify-content:space-between}
 }
+
+/* BB31: firma visual premium del pie de página */
+footer{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px 30px;
+  padding:clamp(34px,5vw,54px) clamp(24px,7vw,112px) 30px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 12% 0%,#392632 0%,transparent 48%),
+    linear-gradient(115deg,#0b0a0e 0%,#151219 55%,#0a090d 100%);
+  border-top:1px solid #9b7954;
+  color:#fff8f7;
+}
+footer:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0;left:7%;width:86%;height:1px;
+  background:linear-gradient(90deg,transparent,#e8b8cf 28%,#d8b77f 70%,transparent);
+  opacity:.8;
+}
+.footer-logo{
+  width:clamp(132px,15vw,170px);
+  max-height:76px;
+  filter:drop-shadow(0 5px 15px #0008);
+}
+footer p{
+  flex:1 1 220px;
+  min-width:190px;
+  max-width:340px;
+  margin:0;
+  color:#d5c8d0;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(13px,1.25vw,15px);
+  line-height:1.75;
+  letter-spacing:.015em;
+}
+footer>a{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  min-height:38px;
+  padding:7px 0;
+  color:#e6c995;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  text-decoration:none;
+  transition:color .18s ease;
+}
+footer>a:after{
+  content:"";
+  position:absolute;
+  left:0;right:100%;bottom:2px;
+  height:1px;
+  background:linear-gradient(90deg,#e8b8cf,#d8b77f);
+  transition:right .18s ease;
+}
+footer>a:hover,
+footer>a:focus-visible{color:#f3cbdc}
+footer>a:hover:after,
+footer>a:focus-visible:after{right:0}
+footer>a:focus-visible{outline:2px solid #e8b8cf;outline-offset:5px}
+@media(max-width:900px){
+  footer{gap:17px 24px}
+  footer p{flex-basis:calc(100% - 190px);max-width:none}
+}
+@media(max-width:600px){
+  footer{
+    justify-content:flex-start;
+    gap:10px 21px;
+    padding:34px 7vw 27px;
+  }
+  .footer-logo{width:138px;max-height:66px;flex:0 0 100%}
+  footer p{
+    order:0;flex:0 0 100%;max-width:360px;
+    margin:0 0 7px;font-size:14px;
+  }
+  footer>a{min-height:35px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  footer>a,footer>a:after{transition:none}
+}
+
