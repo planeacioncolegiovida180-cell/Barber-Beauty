@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Barber & Beauty en colonia Tierra Nueva, Cuauhtémoc, Chihuahua. Servicios de barbería y uñas con cita previa. Consulta precios y agenda por internet.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://barber-beauty.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Barber & Beauty">
+  <meta property="og:title" content="Barber & Beauty | Barbería y uñas en Cuauhtémoc, Chihuahua">
+  <meta property="og:description" content="Agenda tu cita de barbería o uñas en colonia Tierra Nueva, Cuauhtémoc, Chihuahua.">
+  <meta property="og:url" content="https://barber-beauty.pages.dev/">
+  <meta property="og:image" content="https://barber-beauty.pages.dev/assets/barber-beauty-logo.png">
+  <meta name="twitter:card" content="summary">
+  <title>Barber & Beauty | Barbería y uñas en Cuauhtémoc, Chihuahua</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HealthAndBeautyBusiness",
+    "name": "Barber & Beauty",
+    "url": "https://barber-beauty.pages.dev/",
+    "image": "https://barber-beauty.pages.dev/assets/barber-beauty-logo.png",
+    "description": "Servicios de barbería y uñas con cita previa en colonia Tierra Nueva, Cuauhtémoc, Chihuahua.",
+    "telephone": "+52 625 126 9646",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Tenochtitlán, entre calles 70 y 78, colonia Tierra Nueva",
+      "addressLocality": "Cuauhtémoc",
+      "addressRegion": "Chihuahua",
+      "addressCountry": "MX"
+    },
+    "openingHoursSpecification": [{
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "16:00",
+      "closes": "20:00"
+    }],
+    "sameAs": ["https://maps.app.goo.gl/B5WF736vMmjB4bMd8"]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261229-approved-preview">
+  <style>
+    .club-booking-option{margin:4px 0 17px;padding:14px 15px;background:#f1ebe4;border:1px solid #ded8cf;border-radius:8px}.club-booking-check{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;margin:0 0 9px!important;font-size:13px!important}.club-booking-check input{width:18px!important;min-height:18px!important}.club-booking-option>label:not(.club-booking-check){margin:10px 0}.club-booking-option small{display:block;color:#625e56;font-size:11px;line-height:1.5}
+    .booking-code-box{margin-top:18px;padding:20px;background:#fff;border:1px solid var(--line);text-align:center}
+    .booking-code-label{display:block;font-size:10px;letter-spacing:1.5px;font-weight:700;color:#777}
+    .booking-code-value{display:block;margin:8px 0 14px;font-size:clamp(25px,5vw,34px);letter-spacing:2px;color:var(--ink)}
+    .copy-booking-code{display:inline-flex;min-height:40px;cursor:pointer}
+    .booking-code-box p{font-size:12px;line-height:1.6;color:#625e56;margin:12px 0 5px}
+    .booking-code-box>a{font-size:12px;font-weight:700;color:var(--ink);text-decoration:underline}
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js"></script>
+<style>
+/* BB20: contacto directo para reservar por llamada o WhatsApp */
+.booking-contact{margin-top:30px;padding:22px;background:#faf8f4;border:1px solid #ded8cf;border-radius:10px}
+.booking-contact>strong{font:600 18px 'Playfair Display';color:var(--ink)}
+.booking-contact>p{font-size:13px;line-height:1.65;color:#625e56;margin:8px 0 15px}
+.booking-contact-actions,.location-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.booking-contact-actions .button{min-height:46px;gap:14px}
+.button-whatsapp{background:#e9e3da;color:#292725;border:1px solid #cfc4b6;border-radius:8px}
+.button-whatsapp:hover{background:#dfd5c9}
+.location-phone{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+@media(max-width:440px){.booking-contact{padding:19px 16px}.booking-contact-actions{flex-direction:column;align-items:stretch}.booking-contact-actions .button{width:100%;justify-content:space-between}.location-actions{align-items:flex-start;flex-direction:column}}
+</style>
+<style>
+/* BB21: dar mayor protagonismo a las opciones de contacto directo */
+.booking-contact{
+  margin-top:32px;
+  padding:27px;
+  background:#292a28;
+  border:1px solid #b59668;
+  border-radius:12px;
+  box-shadow:0 10px 28px #292a281c;
+}
+.booking-contact>strong{
+  display:block;
+  color:#f8f4ed;
+  font:600 22px/1.25 'Playfair Display',serif;
+}
+.booking-contact>p{
+  color:#e1dbd1;
+  font-size:14px;
+  margin:10px 0 20px;
+}
+.booking-contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.booking-contact-actions .button{
+  min-height:58px;
+  padding:15px 17px;
+  justify-content:center;
+  gap:9px;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:700;
+  text-align:center;
+}
+.booking-contact-actions .button-dark{
+  background:#c5a779;
+  color:#242320;
+  border:1px solid #d6bd98;
+}
+.booking-contact-actions .button-dark:hover{background:#d5bb94}
+.booking-contact-actions .button-whatsapp{
+  background:#dce9dc;
+  color:#23452d;
+  border:1px solid #a9c5aa;
+}
+.booking-contact-actions .button-whatsapp:hover{background:#c8ddc9}
+.booking-contact-actions .button span{font-size:17px}
+.location-phone{
+  min-height:48px;
+  padding:0 15px;
+  border:1px solid #b59668;
+  border-radius:8px;
+  background:#eee8df;
+  font-size:14px;
+}
+footer>a[href^="tel:"],footer>a[href*="wa.me"]{
+  display:inline-flex;
+  align-items:center;
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid #b59668;
+  border-radius:7px;
+  color:#f1e5d3;
+  font-weight:700;
+}
+@media(max-width:600px){
+  .booking-contact{padding:23px 18px}
+  .booking-contact>strong{font-size:20px}
+  .booking-contact-actions{grid-template-columns:1fr}
+  .booking-contact-actions .button{width:100%;min-height:56px}
+}
+</style>
+
+<style>
+/* BB22: explicar la asignación interna sin exponer la selección del profesional */
+.automatic-assignment-note{display:grid;gap:5px;padding:13px 15px;margin:0 0 4px;border:1px solid #d8c9ad;border-radius:8px;background:#f4f0e8;color:#34312c}
+.automatic-assignment-note strong{font-size:13px;letter-spacing:.02em}
+.automatic-assignment-note small{font-size:12px;line-height:1.5;color:#625e56}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand-logo" href="#inicio" aria-label="Barber & Beauty, inicio"><img src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty — Barber y Nails"></a><nav class="site-nav" aria-label="Navegación principal"><a class="top-link" href="#club">Club</a><a class="top-link" href="#ubicacion">Ubicación</a><a class="top-link" href="consulta.html">Consultar cita</a><a class="top-link" href="#reservar">Reservar cita</a></nav></header>
+<main>
+  <section class="hero" id="inicio"><div class="hero-copy"><p class="eyebrow">TU ESTILO, TU MOMENTO</p><h1>Un espacio para<br><em>sentirte bien.</em></h1><p class="hero-text">Cuidado personal con atención cercana, buenos detalles y tiempo dedicado a ti.</p><a class="button button-light" href="#reservar">Reservar cita <span>↘</span></a><a class="hero-secondary-link" href="#servicios">Ver servicios y precios</a></div><div class="hero-art"><img class="hero-logo" src="assets/barber-beauty-logo.png" alt="Logotipo oficial de Barber & Beauty"></div></section>
+  <section class="club-home-section" id="club">
+    <div class="club-home-heading"><p class="eyebrow">CLUB BARBER &amp; BEAUTY</p><h2>Más cuidado, más beneficios.</h2><p>Elige la membresía que mejor acompaña tu rutina y disfruta beneficios durante 30 días.</p></div>
+    <div class="membership-plan-grid">
+      <article class="membership-plan-card"><span class="plan-kicker">ESENCIAL</span><h3>Básico</h3><p class="plan-price">$269 <small>/ 30 días</small></p><ul><li>2 cortes para el titular</li><li>2 cortesías por periodo</li><li>Corte incluido hasta $150; Fade con $30 adicionales</li></ul></article>
+      <article class="membership-plan-card featured"><span class="plan-kicker">MÁS ELEGIDO</span><h3>Plus</h3><p class="plan-price">$549 <small>/ 30 días</small></p><ul><li>2 cortes para el titular</li><li>1 corte para invitado acompañado</li><li>1 ritual de barba y 1 mascarilla facial</li><li>2 cortesías por periodo</li></ul></article>
+      <article class="membership-plan-card"><span class="plan-kicker">EXPERIENCIA COMPLETA</span><h3>Premium</h3><p class="plan-price">$899 <small>/ 30 días</small></p><ul><li>2 cortes para el titular</li><li>Hasta 2 cortes para invitados (uno por visita)</li><li>2 rituales de barba y 2 mascarillas (uno de cada uno por visita)</li><li>Hasta 3 cortesías por visita</li></ul></article>
+    </div>
+    <p class="membership-terms">Todas las membresías duran 30 días desde el pago. Incluyen máximo dos visitas del titular; los beneficios no utilizados no se acumulan ni se transfieren. Los invitados deben acudir acompañados. Las cortesías disponibles son agua, café, refresco o snack.</p>
+    <div class="membership-lookup-card"><div><p class="eyebrow">PARA SOCIOS</p><h3>Consulta tu membresía</h3><p>Revisa si está vigente y conoce la fecha de vencimiento con el celular registrado en el Club.</p></div><form id="membership-lookup-form"><label for="membership-lookup-phone">Celular registrado</label><input id="membership-lookup-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="Tus 10 dígitos" required><button class="button button-dark" type="submit">Consultar estatus <span>→</span></button><div id="membership-lookup-result" class="membership-lookup-result" role="status" aria-live="polite"></div></form></div>
+  </section>
+  <section class="section" id="servicios"><div class="section-heading"><div><p class="eyebrow">NUESTRO MENÚ</p><h2>Servicios y precios</h2></div><p class="muted">Elige lo que necesitas y encuentra un horario disponible. Todos los precios están expresados en pesos mexicanos (MXN).</p></div>
+    <div class="filters" role="group" aria-label="Filtrar servicios por categoría"><button class="filter" type="button" data-filter="all" aria-pressed="false">Todos</button><button class="filter" type="button" data-filter="barber" aria-pressed="false">Barber</button><button class="filter" type="button" data-filter="nails" aria-pressed="false">Beauty</button></div>
+    <p id="filter-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="service-grid" class="service-grid" hidden><p class="muted">Selecciona una categoría para consultar los servicios.</p></div>
+  </section>
+  <section class="booking-section" id="reservar"><div class="booking-intro"><p class="eyebrow">AGENDA TU VISITA</p><h2>Tu próxima cita<br><em>comienza aquí.</em></h2><p>Selecciona un servicio, revisa los horarios disponibles y envía tu solicitud. No necesitas pagar por adelantado.</p><div class="hours"><strong>HORARIO DE ATENCIÓN</strong><span>Lunes a sábado · 4:00 p.m. – 8:00 p.m.</span><small>Una cita queda reservada cuando te confirmemos.</small></div><div class="booking-contact"><strong>¿Prefieres reservar directamente?</strong><p>Con gusto podemos ayudarte a reservar tu cita por llamada o WhatsApp.</p><div class="booking-contact-actions"><a class="button button-dark" href="tel:+526251269646" style="background-color:#c9a56a!important;border:1px solid #c9a56a!important;color:#000000!important;-webkit-text-fill-color:#000000!important;font-weight:800!important;opacity:1!important">Llamar ahora <span aria-hidden="true" style="color:#171419!important;-webkit-text-fill-color:#171419!important">↗</span></a><a class="button button-whatsapp" href="https://wa.me/526251269646?text=Hola%2C%20me%20gustar%C3%ADa%20reservar%20una%20cita%20en%20Barber%20%26%20Beauty." target="_blank" rel="noopener noreferrer">Contactar por WhatsApp <span aria-hidden="true">↗</span></a></div></div></div>
+    <form id="booking-form" class="booking-form">
+      <div class="form-title"><span>01</span><div><h3>Solicita tu cita</h3><p>Completa tus datos para consultar horarios.</p></div></div>
+      <label>Servicio<select id="service" required><option value="">Selecciona un servicio</option></select></label>
+      <div class="automatic-assignment-note"><strong>Asignación automática</strong><small id="provider-help" class="field-help">Barber & Beauty asignará automáticamente al profesional disponible.</small></div>
+      <div class="form-row"><label>Fecha<input id="date" type="date" required></label><label>Horario<select id="time" required disabled><option value="">Primero elige servicio y fecha</option></select></label></div>
+      <p class="availability-help"><strong>¿Cómo consultar los horarios?</strong> Elige el servicio y la fecha; los horarios disponibles aparecerán automáticamente en el campo Horario. Si no aparece ninguno, prueba con otra fecha.</p>
+      <label>Tu nombre<input id="customer-name" type="text" maxlength="90" placeholder="Nombre y apellido" required></label>
+      <label>WhatsApp<input id="phone" type="tel" maxlength="20" placeholder="10 dígitos" required></label>
+      <div class="club-booking-option"><label class="club-booking-check"><input id="is-club-member" type="checkbox"> ¿Eres miembro del Club Barber &amp; Beauty?</label><label id="club-member-phone-wrap" hidden>Teléfono registrado en el Club<input id="club-member-phone" type="tel" maxlength="15" inputmode="numeric" placeholder="Escribe tu número de celular" disabled></label><small>Si eres socio, escribe el mismo número de celular con el que registraste tu membresía.</small></div>
+      <label>Nota (opcional)<textarea id="notes" rows="3" maxlength="400" placeholder="¿Hay algo que debamos saber? (opcional)"></textarea></label>
+      <button class="button button-dark submit" type="submit">Enviar solicitud <span>→</span></button>
+      <p class="form-note">No se realiza ningún cobro. Te contactaremos por WhatsApp para confirmar. Al enviar tu solicitud, consulta nuestro <a href="privacidad.html">aviso de privacidad</a>.</p><div id="form-message" class="message" role="status" aria-live="polite"></div>
+      <div id="booking-code-box" class="booking-code-box" hidden>
+        <span class="booking-code-label">TU CÓDIGO DE CITA</span>
+        <strong id="booking-code-value" class="booking-code-value"></strong>
+        <button id="copy-booking-code" class="button button-light copy-booking-code" type="button">Copiar código</button>
+        <p>Guárdalo para consultar tu cita. También necesitarás el teléfono que registraste.</p>
+        <a href="consulta.html">Consultar mi cita</a>
+      </div>
+
+    </form>
+  </section>
+  <section class="location-section" id="ubicacion">
+    <div class="location-copy">
+      <p class="eyebrow">VISÍTANOS</p>
+      <h2>Estamos cerca<br><em>de ti.</em></h2>
+      <p>Encuéntranos en la colonia Tierra Nueva, en Cuauhtémoc, Chihuahua.</p>
+    </div>
+    <div class="location-card">
+      <span class="location-label">NUESTRA UBICACIÓN</span>
+      <h3>Barber &amp; Beauty</h3>
+      <p>Av. Tenochtitlán, entre calles 70 y 78.<br>Col. Tierra Nueva<br>Cuauhtémoc, Chihuahua, México.</p>
+      <div class="location-actions"><a class="button button-dark" href="https://maps.app.goo.gl/B5WF736vMmjB4bMd8" target="_blank" rel="noopener noreferrer">Cómo llegar <span>↗</span></a><a class="location-phone" href="tel:+526251269646">Llamar ahora</a></div>
+    </div>
+  </section>
+</main>
+<footer><img class="footer-logo" src="assets/barber-beauty-logo.png" alt="Logotipo Barber & Beauty"><p>Atención con intención. Detalles que hacen la diferencia.</p><a href="tel:+526251269646">Llamar ahora</a><a href="https://wa.me/526251269646?text=Hola%2C%20me%20gustar%C3%ADa%20contactar%20a%20Barber%20%26%20Beauty." target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="consulta.html">Consultar mi cita</a><a href="privacidad.html">Aviso de privacidad</a><a href="admin.html">Acceso del equipo</a></footer>
+</body></html>
