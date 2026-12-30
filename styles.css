@@ -428,3 +428,23 @@ footer>a{color:#d7b477}
   border-color:#e0bd82!important;
   color:#171419!important;
 }
+
+
+/* BB PREMIUM FIX 2: forzar texto oscuro legible en "Llamar ahora" */
+.booking-contact-actions a[href^="tel:"]{
+  background:#c9a56a!important;
+  border:1px solid #c9a56a!important;
+  color:#171419!important;
+  -webkit-text-fill-color:#171419!important;
+  font-weight:800!important;
+  opacity:1!important;
+}
+.booking-contact-actions a[href^="tel:"] *{
+  color:#171419!important;
+  -webkit-text-fill-color:#171419!important;
+}
+.booking-contact-actions a[href^="tel:"]:hover{
+  background:#e0bd82!important;
+  border-color:#e0bd82!important;
+  color:#171419!important;
+}
