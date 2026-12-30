@@ -713,3 +713,27 @@ footer{background:#141318}
 @media(max-width:850px){.membership-plan-grid{grid-template-columns:1fr 1fr}.membership-plan-card:last-child{grid-column:1/-1}}
 @media(max-width:760px){.club-home-section{padding:62px 7vw}.membership-lookup-card{grid-template-columns:1fr;padding:22px 19px}}
 @media(max-width:520px){.membership-plan-grid{grid-template-columns:1fr}.membership-plan-card:last-child{grid-column:auto}.membership-plan-card{padding:21px}.club-home-heading h2{font-size:34px}}
+
+
+/* BB24: preguntas frecuentes, navegación móvil y acceso persistente a reservas */
+.faq-section{padding:78px 10vw;background:#19181e;color:#f8f4ed}
+.faq-heading{max-width:680px;margin:0 auto 28px;text-align:center}
+.faq-heading h2{font:600 clamp(32px,4vw,46px)/1.1 'Playfair Display',serif;margin:0;color:#f8f4ed}
+.faq-heading>p:last-child{color:#c9bec6;font-size:13px;line-height:1.7;margin:12px 0 0}
+.faq-list{max-width:850px;margin:0 auto;display:grid;gap:10px}
+.faq-item{background:#242129;border:1px solid #49404a;border-radius:9px;overflow:hidden}
+.faq-item summary{position:relative;cursor:pointer;list-style:none;padding:18px 48px 18px 20px;color:#f8f4ed;font-size:13px;font-weight:700}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:'+';position:absolute;right:19px;top:50%;transform:translateY(-50%);color:#e7b8cf;font-size:22px;font-weight:400}
+.faq-item[open] summary:after{content:'−'}
+.faq-item p{margin:0;padding:0 20px 19px;color:#d6cdd3;font-size:12px;line-height:1.75}
+.mobile-booking-cta{display:none}
+.faq-section,.club-home-section,.section,.booking-section,.location-section{scroll-margin-top:22px}
+@media(max-width:760px){
+ .faq-section{padding:62px 7vw}
+ .faq-item summary{padding:17px 43px 17px 16px;line-height:1.5}
+ .faq-item p{padding:0 16px 17px}
+ .mobile-booking-cta{position:fixed;z-index:50;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 20px;border:1px solid #edc4d7;border-radius:10px;background:linear-gradient(105deg,#e9b8ce,#d8a6bd);box-shadow:0 8px 28px #0007;color:#211820;text-decoration:none;font-size:13px;font-weight:800}
+ body{padding-bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-booking-cta{transition:none}}
