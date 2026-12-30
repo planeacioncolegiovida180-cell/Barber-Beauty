@@ -258,25 +258,51 @@
 
   const membershipLookupForm=document.querySelector('#membership-lookup-form');
   const membershipLookupPhone=document.querySelector('#membership-lookup-phone');
+  const membershipLookupNumber=document.querySelector('#membership-lookup-number');
   const membershipLookupResult=document.querySelector('#membership-lookup-result');
   if(membershipLookupForm){
     membershipLookupForm.addEventListener('submit',async event=>{
       event.preventDefault();
       if(!db){membershipLookupResult.textContent='El servicio no está disponible en este momento.';return;}
       const digits=membershipLookupPhone.value.replace(/\D/g,'').slice(-10);
-      if(digits.length!==10){membershipLookupResult.textContent='Escribe los 10 dígitos del celular registrado.';return;}
+      const memberNumber=membershipLookupNumber.value.trim().toUpperCase();
+      if(!/^BB-[0-9]{6}$/.test(memberNumber)){
+        membershipLookupResult.textContent='Escribe tu número de socio con el formato BB-000001.';
+        membershipLookupResult.className='membership-lookup-result error';return;
+      }
+      if(digits.length!==10){
+        membershipLookupResult.textContent='Escribe los 10 dígitos del celular registrado.';
+        membershipLookupResult.className='membership-lookup-result error';return;
+      }
       const button=membershipLookupForm.querySelector('button[type="submit"]');
-      button.disabled=true;membershipLookupResult.textContent='Consultando tu membresía…';membershipLookupResult.className='membership-lookup-result';
-      const {data,error}=await db.rpc('club_public_membership_status',{p_phone:digits});
-      button.disabled=false;
-      if(error){membershipLookupResult.textContent='No fue posible consultar el estatus. Inténtalo más tarde.';membershipLookupResult.className='membership-lookup-result error';return;}
-      const record=Array.isArray(data)?data[0]:data;
-      if(!record||!record.found){membershipLookupResult.textContent='No encontramos un socio registrado con ese número.';membershipLookupResult.className='membership-lookup-result error';return;}
-      if(!record.ends_at){membershipLookupResult.textContent='Encontramos tu registro, pero todavía no tiene una membresía registrada.';membershipLookupResult.className='membership-lookup-result';return;}
-      const end=new Date(record.ends_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
-      const start=record.starts_at?new Date(record.starts_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}):'';
-      membershipLookupResult.innerHTML='<strong class="'+(record.is_active?'active':'inactive')+'">'+(record.is_active?'Membresía vigente':'Membresía no vigente')+'</strong><span>Plan: '+esc(record.plan_name||'No disponible')+'</span><span>Vigencia: '+start+' al '+end+'</span>';
+      button.disabled=true;
+      membershipLookupResult.textContent='Consultando tu membresía…';
       membershipLookupResult.className='membership-lookup-result';
+      try{
+        const {data,error}=await db.rpc('club_public_membership_status_v2',{
+          p_member_number:memberNumber,p_phone:digits
+        });
+        if(error) throw error;
+        const record=Array.isArray(data)?data[0]:data;
+        if(!record||!record.found){
+          membershipLookupResult.textContent='No pudimos validar los datos. Verifica tu número de socio y celular.';
+          membershipLookupResult.className='membership-lookup-result error';return;
+        }
+        if(!record.ends_at){
+          membershipLookupResult.textContent='Encontramos tu registro, pero todavía no tiene una membresía registrada.';
+          membershipLookupResult.className='membership-lookup-result';return;
+        }
+        const end=new Date(record.ends_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+        const start=record.starts_at?new Date(record.starts_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}):'';
+        membershipLookupResult.innerHTML='<strong class="'+(record.is_active?'active':'inactive')+'">'+(record.is_active?'Membresía vigente':'Membresía no vigente')+'</strong><span>Plan: '+esc(record.plan_name||'No disponible')+'</span><span>Vigencia: '+start+' al '+end+'</span>';
+        membershipLookupResult.className='membership-lookup-result';
+      }catch(error){
+        console.error('Error al consultar membresía:',error);
+        membershipLookupResult.textContent='No fue posible consultar el estatus. Inténtalo más tarde.';
+        membershipLookupResult.className='membership-lookup-result error';
+      }finally{
+        button.disabled=false;
+      }
     });
   }
 
