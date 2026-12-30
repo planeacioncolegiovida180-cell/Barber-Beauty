@@ -1355,3 +1355,111 @@ footer>a:focus-visible{outline:2px solid #e8b8cf;outline-offset:5px}
 @media(prefers-reduced-motion:reduce){
   .site-nav .top-link,.site-nav .top-link:after,.site-nav .top-link-booking span{transition:none}
 }
+
+/* BB34: membresías con acabado boutique y lectura más clara */
+.club-home-heading{
+  max-width:760px;margin-left:auto;margin-right:auto;text-align:center;
+}
+.club-home-heading h2{letter-spacing:-.025em}
+.club-home-heading>p:last-child{max-width:570px;margin-left:auto;margin-right:auto}
+.membership-plan-grid{
+  align-items:stretch;
+  gap:20px;
+  max-width:1160px;
+}
+.membership-plan-card{
+  min-width:0;
+  min-height:100%;
+  padding:30px 26px 27px;
+  border-radius:13px;
+  background:
+    radial-gradient(circle at 100% 0%,#e8b8cf0c,transparent 34%),
+    linear-gradient(150deg,#29252d 0%,#1c1a20 100%);
+  border:1px solid #574653;
+  box-shadow:0 14px 34px #0004,inset 0 1px #ffffff08;
+}
+.membership-plan-card:after{
+  content:"";
+  position:absolute;right:-48px;top:34px;
+  width:116px;height:116px;border:1px solid #d8b77f22;
+  border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 13px #e8b8cf08,0 0 0 27px #d8b77f06;
+}
+.membership-plan-card:hover{
+  transform:translateY(-4px);
+  border-color:#b99a75;
+  box-shadow:0 20px 42px #0006,inset 0 1px #ffffff0c;
+}
+.membership-plan-card.featured{
+  background:
+    radial-gradient(circle at 100% 0%,#e8b8cf20,transparent 39%),
+    linear-gradient(150deg,#382b36 0%,#211c26 100%);
+  border:1px solid #d8b77f;
+  box-shadow:0 18px 42px #0006,inset 0 1px #f5dfbd18;
+}
+.membership-plan-card.featured:before{
+  height:4px;
+  background:linear-gradient(90deg,#e8b8cf 0%,#d8b77f 48%,#f0d9b0 72%,#e8b8cf 100%);
+}
+.plan-kicker{
+  position:relative;z-index:1;
+  display:inline-flex;align-self:flex-start;align-items:center;
+  min-height:25px;padding:0 10px;
+  border:1px solid #e8b8cf55;border-radius:999px;
+  background:#e8b8cf12;
+  color:#f0c5d5;font-size:9px;letter-spacing:.16em;
+}
+.membership-plan-card.featured .plan-kicker{
+  color:#f2d9a9;border-color:#d8b77f88;background:#d8b77f14;
+}
+.membership-plan-card h3{
+  position:relative;z-index:1;
+  margin:15px 0 8px;font-size:30px;letter-spacing:-.02em;
+}
+.plan-price{
+  position:relative;z-index:1;
+  display:flex;align-items:baseline;gap:7px;
+  margin:0 0 20px;padding:0 0 17px;
+  border-bottom:1px solid #ffffff18;
+  color:#e5c48e;font-size:36px;letter-spacing:-.025em;
+}
+.plan-price small{
+  color:#cfc2ca;font-size:11px;letter-spacing:0;
+}
+.membership-plan-card ul{
+  position:relative;z-index:1;
+  display:grid;gap:10px;
+  padding:0;margin:0;list-style:none;
+  color:#e8dfe4;font-size:12px;line-height:1.65;
+}
+.membership-plan-card li{
+  position:relative;padding:0 0 0 21px;margin:0;
+}
+.membership-plan-card li:before{
+  content:"✓";position:absolute;left:0;top:0;
+  color:#d8b77f;font-size:12px;font-weight:800;
+}
+.membership-plan-card.featured li:before{color:#f0c5d5}
+.membership-plan-card li::marker{content:""}
+.membership-terms{
+  max-width:900px;margin:23px auto 36px;
+  color:#d8cbd2;font-size:11px;line-height:1.8;
+}
+@media(max-width:850px){
+  .membership-plan-grid{gap:14px}
+  .membership-plan-card{padding:26px 21px 24px}
+  .membership-plan-card h3{font-size:27px}
+  .plan-price{font-size:33px}
+}
+@media(max-width:520px){
+  .membership-plan-grid{gap:15px}
+  .membership-plan-card{padding:25px 22px}
+  .membership-plan-card h3{font-size:29px}
+  .plan-price{font-size:35px;margin-bottom:17px}
+  .membership-plan-card ul{gap:9px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .membership-plan-card{transition:none}
+  .membership-plan-card:hover{transform:none}
+}
+
