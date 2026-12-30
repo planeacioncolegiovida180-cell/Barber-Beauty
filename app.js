@@ -310,7 +310,7 @@
         }
         const end=new Date(record.ends_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
         const start=record.starts_at?new Date(record.starts_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}):'';
-        membershipLookupResult.innerHTML='<strong class="'+(record.is_active?'active':'inactive')+'">'+(record.is_active?'Membresía vigente':'Membresía no vigente')+'</strong><span>Plan: '+esc(record.plan_name||'No disponible')+'</span><span>Vigencia: '+start+' al '+end+'</span>';
+        membershipLookupResult.innerHTML='<div class="membership-result-card"><div class="membership-result-heading"><span class="membership-result-label">ESTATUS DE TU MEMBRESÍA</span><strong class="membership-result-status '+(record.is_active?'active':'inactive')+'"><span aria-hidden="true">'+(record.is_active?'✓':'!')+'</span>'+(record.is_active?'Vigente':'No vigente')+'</strong></div><div class="membership-result-details"><div class="membership-result-detail"><span>Plan contratado</span><strong>'+esc(record.plan_name||'No disponible')+'</strong></div><div class="membership-result-detail"><span>Periodo de vigencia</span><strong>'+(start||'—')+' al '+end+'</strong></div></div></div>';
         membershipLookupResult.className='membership-lookup-result';
       }catch(error){
         console.error('Error al consultar membresía:',error);
