@@ -324,7 +324,7 @@
 
     if(error){
       const detail=String(error.message||'');
-      const friendly=detail.includes('CLUB_MEMBER_NOT_ACTIVE')?'El número no corresponde a un socio registrado. Revisa el celular o desmarca la opción si no eres socio.':detail.includes('CLUB_PHONE_INVALID')?'Escribe los 10 dígitos del celular registrado en el Club.':detail.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.';
+      const friendly=detail.includes('CLUB_MEMBER_NOT_FOUND')?'El número no corresponde a un socio registrado. Revisa el celular o desmarca la opción si no eres socio.':detail.includes('CLUB_PHONE_INVALID')?'Escribe los 10 dígitos del celular registrado en el Club.':detail.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.';
       say(friendly,'error');
       await loadTimes();
       return;
