@@ -266,8 +266,8 @@
       if(!db){membershipLookupResult.textContent='El servicio no está disponible en este momento.';return;}
       const digits=membershipLookupPhone.value.replace(/\D/g,'').slice(-10);
       const lookupCode=membershipLookupCode.value.trim().toUpperCase();
-      if(!/^BB-[0-9]{6}$/.test(memberNumber)){
-        membershipLookupResult.textContent='Escribe tu número de socio con el formato BB-000001.';
+      if(!/^[A-F0-9]{8}$/.test(lookupCode)){
+        membershipLookupResult.textContent='Escribe tu código privado de 8 caracteres.';
         membershipLookupResult.className='membership-lookup-result error';return;
       }
       if(digits.length!==10){
@@ -285,7 +285,7 @@
         if(error) throw error;
         const record=Array.isArray(data)?data[0]:data;
         if(!record||!record.found){
-          membershipLookupResult.textContent='No pudimos validar los datos. Verifica tu número de socio y celular.';
+          membershipLookupResult.textContent='No pudimos validar los datos. Verifica tu código privado y celular.';
           membershipLookupResult.className='membership-lookup-result error';return;
         }
         if(!record.ends_at){
