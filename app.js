@@ -109,6 +109,7 @@
   }
 
   function renderServices(filter='all') {
+    grid.hidden = false;
     const shown = services.filter(s => filter==='all' || s.category===filter);
     grid.innerHTML = shown.map(s => {
       const photo = photoForService(s);
@@ -117,7 +118,7 @@
           <img class="service-photo" src="${photo.src}" alt="${esc(photo.alt)}" loading="lazy" decoding="async">
           <a class="photo-credit" href="${photo.page}" target="_blank" rel="noopener noreferrer">Foto: ${esc(photo.credit)} / Unsplash</a>
         </div>
-        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBERÍA':'UÑAS'}</span><span class="service-price">${money(s.price)}</span></div>
+        <div class="service-top"><span class="service-category">${s.category==='barber'?'BARBER':'BEAUTY'}</span><span class="service-price">${money(s.price)}</span></div>
         <h3>${esc(s.name)}</h3><p>${esc(s.description||'Servicio personalizado.')}</p>
         <div class="service-meta"><span>${Number(s.duration_minutes)} min aprox.</span><span>Atención profesional</span></div>
         <button class="service-book-button" type="button" data-book-service="${esc(s.id)}">Elegir este servicio <span aria-hidden="true">→</span></button>
@@ -130,7 +131,7 @@
     });
     const status = document.querySelector('#filter-status');
     if (status) {
-      const categoryName = filter === 'all' ? 'Todos los servicios' : filter === 'barber' ? 'Barbería' : 'Uñas';
+      const categoryName = filter === 'all' ? 'Todos los servicios' : filter === 'barber' ? 'Barber' : 'Beauty';
       status.textContent = categoryName + ': ' + shown.length + (shown.length === 1 ? ' servicio disponible.' : ' servicios disponibles.');
     }
   }
@@ -155,7 +156,8 @@
     }
 
     services=data.map(s=>({...s,eligible_providers:(s.provider_services||[]).filter(ps=>ps.providers).map(ps=>ps.providers)}));
-    renderServices();
+    grid.hidden = true;
+    grid.innerHTML = '<p class="muted">Selecciona Todos, Barber o Beauty para consultar los servicios.</p>';
     serviceSelect.innerHTML='<option value="">Selecciona un servicio</option>'+services.map(s=>`<option value="${s.id}">${esc(s.name)} — ${money(s.price)} MXN</option>`).join('');
     updateBookingHelp();
   }
@@ -251,7 +253,32 @@
   const clubCheck=document.querySelector('#is-club-member');
   const clubPhoneWrap=document.querySelector('#club-member-phone-wrap');
   const clubPhoneInput=document.querySelector('#club-member-phone');
-  if(clubCheck&&clubPhoneWrap){clubCheck.addEventListener('change',()=>{clubPhoneWrap.hidden=!clubCheck.checked;if(clubPhoneInput)clubPhoneInput.required=clubCheck.checked;});}
+  if(clubCheck&&clubPhoneWrap){clubCheck.addEventListener('change',()=>{clubPhoneWrap.hidden=!clubCheck.checked;if(clubPhoneInput){clubPhoneInput.required=clubCheck.checked;clubPhoneInput.disabled=!clubCheck.checked;if(!clubCheck.checked)clubPhoneInput.value='';}});if(clubPhoneInput)clubPhoneInput.disabled=!clubCheck.checked;}
+
+
+  const membershipLookupForm=document.querySelector('#membership-lookup-form');
+  const membershipLookupPhone=document.querySelector('#membership-lookup-phone');
+  const membershipLookupResult=document.querySelector('#membership-lookup-result');
+  if(membershipLookupForm){
+    membershipLookupForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!db){membershipLookupResult.textContent='El servicio no está disponible en este momento.';return;}
+      const digits=membershipLookupPhone.value.replace(/\\D/g,'').slice(-10);
+      if(digits.length!==10){membershipLookupResult.textContent='Escribe los 10 dígitos del celular registrado.';return;}
+      const button=membershipLookupForm.querySelector('button[type="submit"]');
+      button.disabled=true;membershipLookupResult.textContent='Consultando tu membresía…';membershipLookupResult.className='membership-lookup-result';
+      const {data,error}=await db.rpc('club_public_membership_status',{p_phone:digits});
+      button.disabled=false;
+      if(error){membershipLookupResult.textContent='No fue posible consultar el estatus. Inténtalo más tarde.';membershipLookupResult.className='membership-lookup-result error';return;}
+      const record=Array.isArray(data)?data[0]:data;
+      if(!record||!record.found){membershipLookupResult.textContent='No encontramos un socio registrado con ese número.';membershipLookupResult.className='membership-lookup-result error';return;}
+      if(!record.ends_at){membershipLookupResult.textContent='Encontramos tu registro, pero todavía no tiene una membresía registrada.';membershipLookupResult.className='membership-lookup-result';return;}
+      const end=new Date(record.ends_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+      const start=record.starts_at?new Date(record.starts_at).toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}):'';
+      membershipLookupResult.innerHTML='<strong class="'+(record.is_active?'active':'inactive')+'">'+(record.is_active?'Membresía vigente':'Membresía no vigente')+'</strong><span>Plan: '+esc(record.plan_name||'No disponible')+'</span><span>Vigencia: '+start+' al '+end+'</span>';
+      membershipLookupResult.className='membership-lookup-result';
+    });
+  }
 
   serviceSelect.addEventListener('change',loadTimes);
   dateInput.addEventListener('change',loadTimes);
@@ -267,8 +294,9 @@
     const notesBase=document.querySelector('#notes').value.trim();
     const isClubMember=document.querySelector('#is-club-member')?.checked||false;
     const clubPhone=document.querySelector('#club-member-phone')?.value.trim()||'';
-    if(isClubMember&&clubPhone.replace(/\D/g,'').length<8){say('Escribe el número de celular con el que registraste tu membresía.','error');return;}
-    const notes=[notesBase,isClubMember?'MIEMBRO CLUB: Sí · Teléfono registrado: '+clubPhone:''].filter(Boolean).join(' | ');
+    const normalizedClubPhone=clubPhone.replace(/\D/g,'').slice(-10);
+    if(isClubMember&&normalizedClubPhone.length!==10){say('Escribe los 10 dígitos del celular registrado en tu membresía.','error');return;}
+    const notes=notesBase;
 
     if(!service_id||!date||!start_time||!provider_id||!customer_name||!phone){
       say('Completa todos los campos obligatorios.','error');
@@ -286,14 +314,18 @@
       p_start_time:start_time,
       p_customer_name:customer_name,
       p_phone:phone,
-      p_notes:notes||null
+      p_notes:notes||null,
+      p_is_club_member:isClubMember,
+      p_club_phone:isClubMember?normalizedClubPhone:null
     });
 
     btn.disabled=false;
     btn.innerHTML='Enviar solicitud <span>→</span>';
 
     if(error){
-      say(error.message.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.','error');
+      const detail=String(error.message||'');
+      const friendly=detail.includes('CLUB_MEMBER_NOT_ACTIVE')?'El número no coincide con un socio con membresía vigente. Revisa el celular o desmarca la opción si no eres socio.':detail.includes('CLUB_PHONE_INVALID')?'Escribe los 10 dígitos del celular registrado en el Club.':detail.includes('SLOT_TAKEN')?'Ese horario acaba de ocuparse. Elige otro, por favor.':'No se pudo enviar la solicitud. Verifica los datos e inténtalo otra vez.';
+      say(friendly,'error');
       await loadTimes();
       return;
     }
@@ -335,7 +367,8 @@
     }
     form.reset();
     if(clubPhoneWrap)clubPhoneWrap.hidden=true;
-    if(clubPhoneInput)clubPhoneInput.required=false;
+    if(clubPhoneInput){clubPhoneInput.required=false;clubPhoneInput.disabled=true;}
+    if(clubCheck)clubCheck.checked=false;
     timeSelect.disabled=true;
     timeSelect.innerHTML='<option value="">Primero elige servicio y fecha</option>';
   });
