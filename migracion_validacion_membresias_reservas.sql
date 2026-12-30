@@ -38,7 +38,7 @@ begin
       where right(regexp_replace(coalesce(cm.phone,''),'[^0-9]','','g'),10)=v_club_phone
          or right(regexp_replace(coalesce(cm.member_number,''),'[^0-9]','','g'),10)=v_club_phone
     ) then
-      raise exception 'CLUB_MEMBER_NOT_ACTIVE';
+      raise exception 'CLUB_MEMBER_NOT_FOUND';
     end if;
   end if;
 
