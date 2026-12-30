@@ -35,10 +35,8 @@ begin
     if not exists (
       select 1
       from public.club_members cm
-      join public.club_memberships ms on ms.member_id=cm.id
       where right(regexp_replace(coalesce(cm.phone,''),'[^0-9]','','g'),10)=v_club_phone
-        and ms.status='active'
-        and now() between ms.starts_at and ms.ends_at
+         or right(regexp_replace(coalesce(cm.member_number,''),'[^0-9]','','g'),10)=v_club_phone
     ) then
       raise exception 'CLUB_MEMBER_NOT_ACTIVE';
     end if;
