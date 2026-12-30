@@ -263,7 +263,7 @@
     membershipLookupForm.addEventListener('submit',async event=>{
       event.preventDefault();
       if(!db){membershipLookupResult.textContent='El servicio no está disponible en este momento.';return;}
-      const digits=membershipLookupPhone.value.replace(/\\D/g,'').slice(-10);
+      const digits=membershipLookupPhone.value.replace(/\D/g,'').slice(-10);
       if(digits.length!==10){membershipLookupResult.textContent='Escribe los 10 dígitos del celular registrado.';return;}
       const button=membershipLookupForm.querySelector('button[type="submit"]');
       button.disabled=true;membershipLookupResult.textContent='Consultando tu membresía…';membershipLookupResult.className='membership-lookup-result';
