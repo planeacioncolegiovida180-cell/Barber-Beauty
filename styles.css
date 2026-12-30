@@ -669,3 +669,8 @@ footer>a:hover{color:var(--rose)}
 }
 .location-section{background:#1e1d23}
 footer{background:#141318}
+
+/* Contraste mejorado para la nota de membresía */
+.club-booking-option > small{
+  color:#f4edf0!important;
+}
