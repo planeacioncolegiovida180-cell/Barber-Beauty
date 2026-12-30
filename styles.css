@@ -650,3 +650,22 @@ footer>a:hover{color:var(--rose)}
  .service-card:hover,.button:hover{transform:none}
  .service-photo{transition:none}
 }
+
+/* Ajustes solicitados: contraste de llamada en ubicación y fondos generales */
+.location-card .location-actions a.location-phone{
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
+}
+.topbar{background:#19181e}
+.hero{
+  background:radial-gradient(ellipse at 78% 48%,#45303d 0%,#2a222d 37%,#17171c 78%);
+}
+.hero:before{
+  background:linear-gradient(105deg,#151519fc 0%,#151519e8 39%,#15151930 100%);
+}
+.section{background:#1b1a20}
+.booking-section{
+  background:radial-gradient(ellipse at 10% 10%,#3a2934 0%,#26212a 42%,#19181e 100%);
+}
+.location-section{background:#1e1d23}
+footer{background:#141318}
