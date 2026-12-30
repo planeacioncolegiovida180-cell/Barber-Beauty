@@ -20,8 +20,13 @@
     .agenda-stat-button:hover{transform:translateY(-2px);border-color:var(--gold)}
     .agenda-stat-button.active{border:2px solid var(--gold);background:#eee8df;box-shadow:0 4px 14px #29272512}
     .agenda-stat-button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-    .agenda-stat span{display:block;font-size:.82rem;opacity:.75}
-    .agenda-stat strong{display:block;font-size:1.7rem;margin-top:5px}
+    /* Contraste alto para los cuatro indicadores de citas */
+    .agenda-stat-button{background:#29252b!important;border-color:rgba(215,180,119,.55)!important;color:#f4edf0!important}
+    .agenda-stat-button span{display:block;font-size:.82rem;color:#f4edf0!important;opacity:1!important;font-weight:650}
+    .agenda-stat-button strong{display:block;font-size:1.7rem;margin-top:5px;color:#e8c27d!important;opacity:1!important;font-weight:800}
+    .agenda-stat-button.active{background:#40343d!important;border:2px solid #e8c27d!important;color:#fff!important}
+    .agenda-stat-button.active span{color:#fff!important}
+    .agenda-stat-button.active strong{color:#f3ce8d!important}
     .agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     .appointment-card{padding:18px;border:1px solid rgba(150,130,95,.3);border-radius:12px;background:rgba(255,255,255,.72)}
     .appointment-card h4{margin:8px 0}
